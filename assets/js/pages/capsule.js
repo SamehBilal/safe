@@ -4,6 +4,7 @@ import * as live from '../live.js';
 import { setupNote } from './journal.js';
 import { shrinkPhoto } from './trips.js';
 import { today, parse, iso } from '../occ.js';
+import { typewriter } from '../typewriter.js';
 
 /* The boys' time capsule: letters (and a photo) we write them now, sealed until a day we choose — when they turn 18,
    say. Above the title an hourglass runs beside the jar of sealed letters, counting down to the next one to open.
@@ -129,6 +130,8 @@ export default {
 			try { data = await live.save('capsule', (d) => { d.items = (d.items || []).filter((x) => x.id !== del.dataset.del); }); paint(); } catch (err) { alert(live.why(err)); }
 		});
 		const f = $('#cp-form', main);
+		/* the letter is typed on a typewriter (typewriter.js); sealing it rolls the page out of the machine */
+		const tw = typewriter(f.text);
 		f.when.onchange = () => { $('#cp-date', main).hidden = f.when.value !== 'date'; };
 		f.onsubmit = async (e) => {
 			e.preventDefault();
@@ -142,7 +145,8 @@ export default {
 				msg.textContent = L('بنقفله…', 'Sealing…');
 				const photo = f.photo.files[0] ? await live.putSketch(await shrinkPhoto(f.photo.files[0], 1200)) : undefined;
 				data = await live.save('capsule', (d) => { (d.items = d.items || []).push({ id: live.newId(), kid: f.kid.value, openOn, age: ageAt, title: f.title.value.trim() || undefined, text: f.text.value.trim(), photo, by: live.me(), at: Date.now() }); });
-				f.reset(); $('#cp-date', main).hidden = true; msg.textContent = L('اتقفل في الكبسولة ♥', 'Sealed in the capsule ♥');
+				await tw.pull();
+				f.reset(); tw.reset(); $('#cp-date', main).hidden = true; msg.textContent = L('اتقفل في الكبسولة ♥', 'Sealed in the capsule ♥');
 				paint();
 			} catch (err) { msg.textContent = live.why(err); }
 		};

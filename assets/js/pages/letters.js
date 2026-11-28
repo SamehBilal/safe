@@ -1,10 +1,18 @@
 import { L, Y, T, esc, num, longDate, fmtDate, pageHead, related, REDUCE, App, $, $$ } from '../shell.js';
 import { doodle } from '../doodles.js';
+import * as live from '../live.js';
+import { setupNote } from './journal.js';
+import { typewriter } from '../typewriter.js';
 
 /* Letters for you. Each letter waits in a pink envelope that floats over its shadow, its card peeking out on hover
    and little hearts rising from it (after Lena Stanley's «CSS Love letter»). The heart on the front opens it: the flap
    folds back and the letter comes out as a stack of pages, a paragraph to a page, each set a little askew — drag a page
-   aside, or tap the hearts at its top, to read the next (after Frills' «CSS Love Letters»). */
+   aside, or tap the hearts at its top, to read the next (after Frills' «CSS Love Letters»).
+   New letters are written here too, on a typewriter (typewriter.js): typed, sent, and the page rolls out of the
+   machine into its own envelope. They're kept in the shared list «letters», after the ones in story.json. */
+
+/* every letter: story.json's, then the ones written here, oldest first */
+const allLetters = (s) => [...(s.letters || []), ...((live.peek('letters')?.items) || []).slice().sort((a, b) => (a.at || 0) - (b.at || 0))];
 
 /* a letter's pages: «to» and the first paragraph, the middle ones, the last with the signature */
 function pagesOf(x) {
@@ -47,14 +55,8 @@ function postbox(list) {
 	</div></div>`;
 }
 
-export default {
-	title: { ar: 'جوابات', en: 'Letters' },
-	render(s) {
-		const list = s.letters || [];
-		return `
-		${pageHead(L('جواباتنا', 'Letters for you'), Y('دوس على القلب عشان الجواب يتفتح', 'دوسي على القلب عشان الجواب يتفتح', 'Tap the heart to open a letter'), [{ href: 'letters.html', ar: 'جوابات', en: 'Letters' }], { band: postbox(list) })}
-		<section class="sec sec--top"><div class="wrap">
-			${list.map((x, k) => `
+function blockHTML(x, k) {
+	return `
 			<div class="lv-block" id="${esc(x.id)}">
 				<h2 class="letter-block__h reveal">${T(x.title)}</h2>
 				${x.date ? `<p class="sec__sub reveal">${longDate(x.date)}</p>` : ''}
@@ -77,12 +79,34 @@ export default {
 					<div class="lv-stack">${pagesOf(x)}</div>
 					<p class="lv-again" hidden><button class="btn btn--ghost" type="button">${L('اقرا الجواب تاني', 'Read it again')} ♥</button></p>
 				</div>
-			</div>`).join('')}
+			</div>`;
+}
+
+export default {
+	title: { ar: 'جوابات', en: 'Letters' },
+	render(s) {
+		const list = allLetters(s);
+		const ok = live.canWrite();
+		return `
+		${pageHead(L('جواباتنا', 'Letters for you'), Y('دوس على القلب عشان الجواب يتفتح', 'دوسي على القلب عشان الجواب يتفتح', 'Tap the heart to open a letter'), [{ href: 'letters.html', ar: 'جوابات', en: 'Letters' }], { band: postbox(list) })}
+		<section class="sec sec--top"><div class="wrap">
+			${ok ? '' : `<div class="narrow" style="margin:0 auto 24px">${setupNote()}</div>`}
+			<details class="composer reveal narrow" style="margin:0 auto 40px"${ok ? '' : ' hidden'}>
+				<summary><span>${doodle('letter', 22)}</span> ${Y('اكتب جواب', 'اكتبي جواب', 'Write a letter')}</summary>
+				<form id="lv-form" autocomplete="off">
+					<label class="f"><span>${L('العنوان', 'Title')}</span><input name="title" dir="auto" maxlength="80" placeholder="${L('جواب من غير مناسبة…', 'A letter for no reason…')}"></label>
+					<label class="f"><span>${L('الجواب', 'The letter')}</span><textarea name="body" dir="auto" rows="7" required maxlength="8000"></textarea></label>
+					<p class="form-msg" id="lv-msg" role="status"></p>
+					<div class="f-actions"><button type="submit" class="btn btn--coral">${Y('ابعت الجواب ♥', 'ابعتي الجواب ♥', 'Send the letter ♥')}</button></div>
+				</form>
+			</details>
+			<div id="lv-list">${list.map(blockHTML).join('')}</div>
 		</div></section>
 		${related(['notes', 'birthday', 'wishes'])}`;
 	},
-	after(main) {
-		for (const lv of $$('.lv', main)) {
+	async after(main, s) {
+		const wire = () => { for (const lv of $$('.lv:not([data-on])', main)) {
+			lv.dataset.on = '1';
 			const btn = $('.lv-heart', lv);
 			const box = $('#' + btn.getAttribute('aria-controls'), main);
 			btn.onclick = () => {
@@ -96,7 +120,39 @@ export default {
 				}, REDUCE ? 0 : 1100);
 			};
 			stack(box);
-		}
+		} };
+		// the letters written here, and the posted envelopes by the post box, once the shared list is in
+		const paint = () => {
+			const list = allLetters(s);
+			$('#lv-list', main).innerHTML = list.map(blockHTML).join('');
+			const band = $('.lt-band', main);
+			if (band) band.outerHTML = postbox(list);
+			for (const el of $$('#lv-list .reveal', main)) el.classList.add('is-in');
+			wire();
+		};
+		wire();
+		const before = (live.peek('letters')?.items || []).length;
+		await live.load('letters');
+		if ((live.peek('letters')?.items || []).length !== before) paint();
+
+		const f = $('#lv-form', main);
+		if (!f) return;
+		const tw = typewriter(f.body);
+		const who = (w) => App.t(w === 'her' ? s.her : s.him);
+		f.onsubmit = async (e) => {
+			e.preventDefault();
+			const msg = $('#lv-msg', main), me = live.me();
+			try {
+				msg.textContent = L('بنبعته…', 'Sending…');
+				const id = 'w-' + live.newId();
+				await live.save('letters', (d) => { (d.items = d.items || []).push({ id, title: f.title.value.trim() || L('جواب', 'A letter'), to: who(me === 'her' ? 'him' : 'her'), from: who(me), body: f.body.value.trim(), date: new Date().toISOString().slice(0, 10), by: me, at: Date.now() }); });
+				await tw.pull();
+				f.reset(); tw.reset(); // clearing the form closes its pop-up (shell.js composers)
+				msg.textContent = L('اتبعت ♥', 'Sent ♥');
+				paint();
+				document.getElementById(id)?.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'center' });
+			} catch (err) { msg.textContent = live.why(err); }
+		};
 	}
 };
 
