@@ -6,6 +6,9 @@ import { setupNote } from './journal.js';
 import { hangWall } from '../hang.js';
 import { loadTrips, coverOf, coverHTML, mapSVG, paintMap, govName, anniversary, marriedYear, shrinkPhoto, nextAnniversary } from './trips.js';
 import { hang } from '../lights.js';
+import { kinetic, eve } from '../kinetic.js';
+
+const midnightIn = (days) => { const m = new Date(); m.setHours(0, 0, 0, 0); m.setDate(m.getDate() + days); return m; };
 
 /* Our anniversaries, all on one page (it used to be two: «رحلات عيد جوازنا» and «عيد جوازنا»).
    Band: two rings rolling together, and the years married. Then the anniversary trips — every year a new governorate,
@@ -112,6 +115,19 @@ export default {
 	async after(main, s) {
 		/* in the week of our anniversary, a string of little lights goes up over the page, and comes down after (lights.js) */
 		if (occasions(s).some((o) => o.kind === 'anniversary' && o.days <= 7)) hang($('.ph', main), { top: 0 });
+		/* the last nine days: the days left as one big kinetic digit in the band, and the last ten seconds of the eve
+		   across the screen if the page is open then (kinetic.js) */
+		const nx = nextAnniversary(s), stops = [];
+		const head = $('.an2-next__h', main);
+		if (nx.days >= 1 && nx.days <= 9 && head) {
+			const blk = document.createElement('div');
+			blk.className = 'kn-block kn-block--an';
+			head.before(blk);
+			const set = kinetic(blk, nx.days);
+			if (nx.days > 1) { const t = setTimeout(() => set(nx.days - 1), midnightIn(1) - Date.now()); stops.push(() => clearTimeout(t)); }
+		}
+		if (nx.days === 1) stops.push(eve(midnightIn(1), { title: L('عيد جوازنا بعد…', 'Our anniversary in…'), done: L('كل سنة وإحنا مع بعض ♥', 'Happy anniversary ♥'), after: () => location.reload() }));
+		this.leave = () => stops.forEach((f) => f());
 		const svg = $('.eg', main);
 		const side = $('#tr-side', main);
 		const list = $('#tr-list', main);

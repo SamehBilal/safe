@@ -5,6 +5,7 @@ import { setupNote } from './journal.js';
 import { shrinkPhoto } from './trips.js';
 import { today, daysTo, holyDays, ramadanDay, hijri, inDays } from '../occ.js';
 import { hang, eidToday } from '../lights.js';
+import { kinetic } from '../kinetic.js';
 
 /* Ramadan and the two Eids: above the title, fanoos lanterns swing on their strings under a crescent moon, with how
    long until the next one (or which day of Ramadan it is). Then the countdowns, this year's traditions to tick off,
@@ -108,7 +109,18 @@ export default {
 			/* countdowns */
 			const holy = holyDays().filter((h) => ['ramadan', 'fitr', 'adha'].includes(h.id)).sort((a, b) => a.date - b.date);
 			const rday = ramadanDay();
-			$('#rm-count', main).innerHTML = rday
+			/* the last nine days to Ramadan or an Eid: the days left as one big kinetic digit under the moon (kinetic.js);
+			   drawn once a day, so saving below doesn't set it off again */
+			const dd0 = holy[0] ? daysTo(holy[0].date) : -1;
+			if (!rday && dd0 >= 1 && dd0 <= 9) {
+				const key = holy[0].id + dd0, el = $('#rm-count', main);
+				if (el.dataset.kn !== key) {
+					el.dataset.kn = key;
+					const o = OCC.find((x) => x[0] === holy[0].id);
+					el.innerHTML = `<b>${esc(L(o[1], o[2]))}</b><div class="kn-block"></div><span>${L(dd0 === 1 ? 'يوم فاضل' : 'أيام فاضلة', dd0 === 1 ? 'day to go' : 'days to go')}</span>`;
+					kinetic($('.kn-block', el), dd0);
+				}
+			} else $('#rm-count', main).innerHTML = rday
 				? `<b>${L('رمضان كريم', 'Ramadan Kareem')}</b><span>${L(`النهارده ${num(rday)} رمضان`, `Today is day ${rday} of Ramadan`)}</span>`
 				: holy[0] ? `<b>${esc(L(OCC.find((o) => o[0] === holy[0].id)[1], OCC.find((o) => o[0] === holy[0].id)[2]))}</b><span>${esc(inDays(daysTo(holy[0].date)))}</span>` : '';
 			$('#rm-cds', main).innerHTML = holy.map((h) => {

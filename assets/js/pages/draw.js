@@ -6,6 +6,7 @@ import { setupNote } from './journal.js';
 import { initOf } from '../defaults.js';
 import { shrinkPhoto } from './trips.js';
 import { hang } from '../lights.js';
+import { kinetic } from '../kinetic.js';
 
 /* Tonight's draw, all on one page: a tab for every kind of night (outfit, dinner out, delivery, a film, a game, something
    sweet, a day out, something with the boys). The tab picks the wheel, our list for it and the nights we've logged; the
@@ -376,6 +377,19 @@ export default {
 			disc.style.transition = REDUCE ? 'none' : 'transform 4.2s cubic-bezier(.15,.9,.2,1)';
 			disc.style.transform = `rotate(${rot}deg)`;
 			setTimeout(() => { if (k.id === was) show(onWheel[i]); }, REDUCE ? 50 : 4300);
+			/* as the wheel slows, «٣، ٢، ١» over it before it lands (kinetic.js) */
+			if (!REDUCE) {
+				const wheel = $('#wheel', main);
+				setTimeout(() => {
+					const over = document.createElement('div');
+					over.className = 'kn-wheel';
+					wheel.append(over);
+					const set = kinetic(over, 3);
+					setTimeout(() => set(2), 480);
+					setTimeout(() => set(1), 960);
+					setTimeout(() => over.remove(), 1420);
+				}, 2850);
+			}
 		};
 
 		function show(x) {

@@ -963,3 +963,32 @@ a.am-flag { pointer-events: auto; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .twr-bar, .twr-new, .twr-key { animation: none !important; } .twr-shift { transition: none; } }
 /* on a phone: the paper and the bars, the phone's own keyboard to type with */
 @media (max-width: 560px) { .twr-keys { display: none; } .twr-basket { height: 86px; margin-bottom: 0; } .twr-bar { height: 72px; } .twr-body { padding: 12px 10px; } }
+
+/* ---------- a big kinetic countdown digit (kinetic.js) ---------- */
+.kn { --kn-echo: color-mix(in srgb, var(--coral, #e8836f) 45%, transparent); --kn-echo2: color-mix(in srgb, var(--coral, #e8836f) 18%, transparent); --kn-shade: var(--coral, #e8836f);
+	position: relative; display: inline-block; vertical-align: middle; font: 700 1em/1 var(--f-hand, serif); color: var(--blue, #0e6990); }
+.kn-size { visibility: hidden; display: block; padding: .06em .1em .14em; white-space: nowrap; }
+.kn-s { position: absolute; inset: 0; clip-path: inset(calc(var(--t) - 1px) -20% calc(var(--b) - 1px) -20%); }
+.kn-d { display: block; padding: .06em .1em .14em; white-space: nowrap; text-align: center; text-shadow: .05em .05em 0 var(--kn-shade); }
+/* the countdown block on a page: the digit, and what it's counting under it */
+.kn-block { display: grid; justify-items: center; gap: 2px; margin: 6px auto 14px; text-align: center; }
+.kn-block .kn { font-size: clamp(92px, 22vw, 170px); }
+.kn-block__l { font: 700 1.05rem/1.4 var(--f-body); color: var(--muted, #6b6875); }
+/* the last ten seconds, across the screen */
+.kn-eve { position: fixed; inset: 0; z-index: 400; display: grid; place-content: center; justify-items: center; gap: 4px; padding: 24px; text-align: center; background: color-mix(in srgb, #10141c 82%, transparent); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: kn-in .4s ease-out; }
+.kn-eve .kn { font-size: min(46vw, 42vh); color: #fff6e0; }
+.kn-eve__t, .kn-eve__done { margin: 0; color: #fff6e0; font: 700 clamp(1.1rem, 4vw, 1.6rem)/1.4 var(--f-body); }
+.kn-eve__done { font: 700 clamp(1.8rem, 7vw, 3rem)/1.3 var(--f-hand, serif); color: var(--coral, #e8836f); }
+.kn-eve.is-zero .kn-eve__t { visibility: hidden; }
+.kn-eve__x { position: absolute; top: 14px; inset-inline-end: 14px; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #fff6e0; background: transparent; color: #fff6e0; font-size: 18px; cursor: pointer; }
+/* «3، 2، 1» over the wheel before it lands */
+.kn-wheel { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; pointer-events: none; }
+.kn-wheel .kn { font-size: clamp(80px, 18vw, 130px); filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .18)); }
+@keyframes kn-in { from { opacity: 0; } }
+.kn-block--an { margin: 0 auto 4px; } .kn-block--an .kn { font-size: clamp(76px, 14vw, 124px); }
+.rm-count .kn-block { margin: 0; } .rm-count .kn { font-size: clamp(76px, 16vw, 130px); }
+/* the countdown's own spans are highlighted tags; the digit's strips are not */
+.rm-count span.kn { padding: 0; font-weight: 700; color: var(--blue, #0e6990); background: none; }
+.rm-count .kn span { font-weight: inherit; color: inherit; background: none; }
+.rm-count .kn .kn-d, .rm-count .kn .kn-size { padding: .06em .1em .14em; }
+.rm-count .kn .kn-s { padding: 0; }

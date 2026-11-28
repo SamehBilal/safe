@@ -4,6 +4,9 @@ import { sky } from '../bdsky.js';
 import { fly } from '../airmsg.js';
 import { pastBirthdays, wallHTML, tickerHTML, startTicker, gameHTML, balloonGame, filmstrip } from '../bdmore.js';
 import { hang } from '../lights.js';
+import { kinetic, eve } from '../kinetic.js';
+
+const midnightIn = (days) => { const m = new Date(); m.setHours(0, 0, 0, 0); m.setDate(m.getDate() + days); return m; };
 
 /* Birthdays: each of us, with how long until the next one and the age we're turning. The cake below is for
    whoever is next (or whose day it is today, or whoever you tap): blow out the candles, get confetti.
@@ -126,6 +129,20 @@ export default {
 		const stopSky = box ? sky(box, lines) : () => {};
 		/* in the week of a birthday, a string of little lights goes up across the sky, and comes down after (lights.js) */
 		if (box && p && p.days <= 7) hang(box, { top: 0 });
+		/* the last nine days: the days left as one big kinetic digit over the cake, turning over at midnight; and if the
+		   page is open as the day arrives, its last ten seconds count down across the screen, then the day begins
+		   (kinetic.js, after Stijn Van Minnebruggen's «Kinetic countdown») */
+		const stops = [];
+		const sub = $('.bday .sec__sub', main);
+		if (p && p.days >= 1 && p.days <= 9 && sub) {
+			const blk = document.createElement('div');
+			blk.className = 'kn-block';
+			sub.after(blk);
+			const set = kinetic(blk, p.days);
+			blk.insertAdjacentHTML('beforeend', `<span class="kn-block__l">${L(p.days === 1 ? 'يوم فاضل' : 'أيام فاضلة', p.days === 1 ? 'day to go' : 'days to go')}</span>`);
+			if (p.days > 1) { const t = setTimeout(() => set(p.days - 1), midnightIn(1) - Date.now()); stops.push(() => clearTimeout(t)); }
+		}
+		if (p && p.days === 1) stops.push(eve(midnightIn(1), { title: L(`عيد ميلاد ${name} بعد…`, `${name}’s birthday in…`), done: L(`كل سنة و${name} ${p.member.female ? 'طيبة' : 'طيب'}`, `Happy birthday, ${name}`), after: () => location.reload() }));
 		/* a little plane crosses the sky towing the countdown (or, on the day, the wish), as Ma5a's «air message» did for a sister */
 		const wish = p ? L(`كل سنة و${name} ${p.member.female ? 'طيبة' : 'طيب'}`, `Happy birthday, ${name}`) : '';
 		const planes = [];
@@ -190,7 +207,7 @@ export default {
 		const stopTicker = p ? startTicker(main, p.member, this.s) : () => {};
 		const stopGame = balloonGame(main, this.shots || []);
 		filmstrip(main);
-		this.leave = () => { stopSky(); planes.forEach((f) => f()); ro.disconnect(); io.disconnect(); stopTicker(); stopGame(); };
+		this.leave = () => { stops.forEach((f) => f()); stopSky(); planes.forEach((f) => f()); ro.disconnect(); io.disconnect(); stopTicker(); stopGame(); };
 
 		const candles = $$('.candle', main);
 		const blow = (c) => {
