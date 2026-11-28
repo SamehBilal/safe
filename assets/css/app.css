@@ -981,9 +981,9 @@ a.am-flag { pointer-events: auto; cursor: pointer; }
 .kn-eve__done { font: 700 clamp(1.8rem, 7vw, 3rem)/1.3 var(--f-hand, serif); color: var(--coral, #e8836f); }
 .kn-eve.is-zero .kn-eve__t { visibility: hidden; }
 .kn-eve__x { position: absolute; top: 14px; inset-inline-end: 14px; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #fff6e0; background: transparent; color: #fff6e0; font-size: 18px; cursor: pointer; }
-/* «3، 2، 1» over the wheel before it lands */
-.kn-wheel { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; pointer-events: none; }
-.kn-wheel .kn { font-size: clamp(80px, 18vw, 130px); filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .18)); }
+/* «٣، ٢، ١» where tonight's answer is about to show, after the wheel stops (draw.js) */
+.kn-slot { display: grid; place-items: center; min-height: 220px; padding: 10px; border-radius: 26px; background: var(--card); box-shadow: var(--shadow-lg); }
+.kn-slot .kn { font-size: clamp(120px, 20vw, 180px); }
 @keyframes kn-in { from { opacity: 0; } }
 .kn-block--an { margin: 0 auto 4px; } .kn-block--an .kn { font-size: clamp(76px, 14vw, 124px); }
 .rm-count .kn-block { margin: 0; } .rm-count .kn { font-size: clamp(76px, 16vw, 130px); }

@@ -376,20 +376,19 @@ export default {
 			const was = k.id;
 			disc.style.transition = REDUCE ? 'none' : 'transform 4.2s cubic-bezier(.15,.9,.2,1)';
 			disc.style.transform = `rotate(${rot}deg)`;
-			setTimeout(() => { if (k.id === was) show(onWheel[i]); }, REDUCE ? 50 : 4300);
-			/* as the wheel slows, «٣، ٢، ١» over it before it lands (kinetic.js) */
-			if (!REDUCE) {
-				const wheel = $('#wheel', main);
-				setTimeout(() => {
-					const over = document.createElement('div');
-					over.className = 'kn-wheel';
-					wheel.append(over);
-					const set = kinetic(over, 3);
-					setTimeout(() => set(2), 480);
-					setTimeout(() => set(1), 960);
-					setTimeout(() => over.remove(), 1420);
-				}, 2850);
-			}
+			/* once the wheel stops, «٣، ٢، ١» counts down big where the answer goes, then the answer shows there
+			   (kinetic.js); with «reduce motion», straight to the answer */
+			if (REDUCE) { setTimeout(() => { if (k.id === was) show(onWheel[i]); }, 50); return; }
+			setTimeout(() => {
+				if (k.id !== was) return;
+				const slot = document.createElement('div');
+				slot.className = 'kn-slot';
+				result.before(slot);
+				const set = kinetic(slot, 3);
+				setTimeout(() => set(2), 560);
+				setTimeout(() => set(1), 1120);
+				setTimeout(() => { slot.remove(); if (k.id === was) show(onWheel[i]); }, 1700);
+			}, 4250);
 		};
 
 		function show(x) {
