@@ -60,7 +60,7 @@ export default listPage({
 	/* the first word under each letter gets the letter as a tab, like a dictionary's thumb index; and the open page above the title turning */
 	painted: (root, items, c) => {
 		/* the newest words in a thin line under the book, each swelling as a pointer or a finger passes over it
-		   (prox.js, after Pavel Laptev's «Proximity Type») */
+		   (prox.js, after Maseone's «Proximity Type») */
 		const line = document.querySelector('.sy-prox:not(.px-on)');
 		if (line) prox(line, { zone: line.closest('.sy-dict') });
 		const list = root.querySelector('#lp-list');

@@ -1,4 +1,4 @@
-/* Words that swell as you come near them, after Pavel Laptev's «Proximity Type · Reactive CSS» (codepen.io/Maseone):
+/* Words that swell as you come near them, after Maseone's «Proximity Type · Reactive CSS» (codepen.io/Maseone):
    every piece of the text measures how close the pointer (or a finger dragging across) is, and the closer it is the
    bigger, warmer and brighter it gets, with a glow, settling back as you move on.
    Arabic letters are joined, so Arabic swells a word at a time; Latin text a letter at a time. Each piece keeps the
