@@ -8,9 +8,10 @@ import { BOXES, loadPicks, pickPhotos, markFavs, shuffled } from '../picks.js';
    between photos and a random tilt). Every album, and every place on the map, is a pile of its photos with the top
    one wearing its name and how many there are; tap a pile and its photos fly out into a grid one after another,
    the other piles fade away, and ← gathers them back. In a spread pile, tap a photo to see it big.
-   The top is a wall of our photos in the same polaroid frames as every page's top — the top photo of a few piles at
-   random, each with its name in handwriting (tap one to open its pile), beside how many photos and piles there are and
-   the years they cover. Then one row: the title, the filters (what kind of pile, which year, which city, the order) and
+   The top is our photos spread on a table and seen from above at an angle, after Codrops' «Isometric Grids»: columns
+   of prints — the top photo of piles picked at random — drifting past each other in turns as the page scrolls (and
+   slowly by themselves); point at a print and it lifts off the table with its shadow and its pile's name, tap it to
+   open the pile. Beside it, how many photos and piles there are and the years they cover. Then one row: the title, the filters (what kind of pile, which year, which city, the order) and
    the search.
    To stay quick with ~3,000 photos (and quicker still on a phone): only the top three photos of each pile are on the
    page (two on a phone) — the rest of a pile is made when it is spread and taken away when it is gathered — and
@@ -53,18 +54,42 @@ function filters(ps) {
 	</div>`;
 }
 
-/* the wall: six polaroids (four on a phone), each the top photo of a pile picked at random */
-const SPOTS = [[20, 25], [50, 19], [80, 27], [25, 63], [55, 60], [83, 66]];
-const PHONE = [[28, 27], [72, 25], [29, 72], [72, 74]];
+/* the table: six columns of prints (four to a column on a phone, five otherwise), each the top photo of a pile picked at random; every column is
+   written three times so it can drift on forever */
 function wall(ps) {
-	const pick = shuffle(ps.map((p, k) => k).filter((k) => ps[k].items.length)).slice(0, SPOTS.length);
-	return pick.map((k, i) => {
-		const p = ps[k], [x, y] = SPOTS[i];
-		const jx = (Math.random() * 6 - 3).toFixed(1), jy = (Math.random() * 6 - 3).toFixed(1), r = (Math.random() * 18 - 9).toFixed(1);
-		const at = `--x:${(x + +jx).toFixed(1)};--y:${(y + +jy).toFixed(1)}`;
-		return `<figure class="pol gh-pol${i >= 4 ? ' pol--wide' : ''}" data-media-box data-pile="${k}" role="button" tabindex="0" aria-label="${esc(`${p.name} — ${p.items.length} ${L('صور', 'photos')}`)}" style="--w:30cqw;${at};--px:${((PHONE[i] || SPOTS[i])[0] + +jx / 2).toFixed(1)};--py:${((PHONE[i] || SPOTS[i])[1] + +jy / 2).toFixed(1)};--r:${r}deg;--s:${(0.3 + Math.random() * 0.5).toFixed(2)};--i:${i}">
-			<div class="pol__ph">${img(p.items.at(-1).photo, '', 'pol__img')}</div><figcaption>${esc(p.name)}</figcaption></figure>`;
-	}).join('');
+	const COLS = 6, PER = phone() ? 4 : 5;
+	const pool = shuffle(ps.map((p, k) => k).filter((k) => ps[k].items.length));
+	if (!pool.length) return '';
+	let n = 0;
+	const card = (k, dup) => { const p = ps[k]; return `<figure class="gi-card" data-pile="${k}"${dup ? ' aria-hidden="true"' : ` role="button" tabindex="0" aria-label="${esc(`${p.name} — ${p.items.length} ${L('صور', 'photos')}`)}"`}>
+		<div class="gi-ph" data-media-box>${img(p.items.at(-1).photo, '', 'gi-img')}</div><figcaption>${esc(p.name)}</figcaption></figure>`; };
+	return `<div class="gi" aria-label="${L('صورنا على الترابيزة', 'Our photos on the table')}">${Array.from({ length: COLS }, (_, c) => {
+		const ks = Array.from({ length: PER }, () => pool[n++ % pool.length]);
+		return `<div class="gi-col">${ks.map((k) => card(k, false)).join('')}${ks.map((k) => card(k, true)).join('').repeat(2)}</div>`;
+	}).join('')}</div>`;
+}
+
+/* the columns drift in turns, one way then the other: slowly by themselves and more as the page scrolls; only while
+   the table is on screen, and not at all with «reduce motion» */
+function drift(box) {
+	if (REDUCE || !box) return () => {};
+	let raf = 0, seen = true, t0 = performance.now();
+	const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !raf) raf = requestAnimationFrame(step); });
+	io.observe(box);
+	function step(now) {
+		raf = 0;
+		if (!seen) return;
+		const base = (now - t0) * 0.014 + scrollY * 0.45;
+		box.querySelectorAll('.gi-col').forEach((col, i) => {
+			const h = col.scrollHeight / 3;
+			if (!h) return;
+			const y = (((i % 2 ? base : -base) % h) + h) % h;
+			col.style.transform = `translateY(${(y - h / 2).toFixed(1)}px)`;   // a copy always above and below
+		});
+		raf = requestAnimationFrame(step);
+	}
+	raf = requestAnimationFrame(step);
+	return () => { cancelAnimationFrame(raf); io.disconnect(); };
 }
 
 function hero(ps) {
@@ -297,6 +322,8 @@ export default {
 		wallEl?.addEventListener('click', (e) => { const f = e.target.closest('[data-pile]'); if (f) openFromTop(+f.dataset.pile); }, on);
 		wallEl?.addEventListener('keydown', (e) => { const f = e.target.closest('[data-pile]'); if (f && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openFromTop(+f.dataset.pile); } }, on);
 		$('#gh-more', main)?.addEventListener('click', () => { wallEl.innerHTML = wall(ps); hydrate(wallEl); }, on);
+		const stopDrift = drift(wallEl);
+		ac.signal.addEventListener('abort', stopDrift);
 		$('#gh-open', main)?.addEventListener('click', () => { const pool = shown.length ? shown : ps.map((_, k) => k); openFromTop(pool[Math.floor(Math.random() * pool.length)]); }, on);
 
 		/* «نقّي صورنا»: the open pile (or twenty photos not picked yet, from anywhere) in the photo sorter; the favourites

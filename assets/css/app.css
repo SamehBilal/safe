@@ -1003,3 +1003,18 @@ a.am-flag { pointer-events: auto; cursor: pointer; }
 /* a wish's other pictures, small, under its own (secret.js) */
 .sx-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 4px; }
 .sx-more img { width: 38px; height: 48px; object-fit: cover; border-radius: 6px; border: 1.5px solid var(--line, #ddd); cursor: zoom-in; }
+
+/* ---------- the album's table: prints seen at an angle (gallery.js, after Codrops' «Isometric Grids») ---------- */
+.gh-wall:has(.gi) { aspect-ratio: 100 / 80; overflow: hidden; border-radius: 22px;
+	-webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 55%, transparent 100%); }
+.gi { position: absolute; left: 50%; top: 50%; width: 150cqw; display: flex; gap: 3cqw; translate: -50% -50%; transform: rotateX(54deg) rotateZ(-42deg); transform-style: preserve-3d; pointer-events: none; }
+.gi-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3cqw; transform-style: preserve-3d; will-change: transform; }
+.gi-card { pointer-events: auto; margin: 0; padding: 1.6cqw 1.6cqw 0; background: #fffdf8; border-radius: 3px; box-shadow: -2px 3px 0 rgba(55, 53, 63, .18); cursor: pointer;
+	transition: transform .35s cubic-bezier(.3, 1.4, .5, 1), box-shadow .35s; }
+.gi-ph { aspect-ratio: 4 / 5; overflow: hidden; background: #e9e3d8; }
+.gi-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gi-card figcaption { height: 6.4cqw; overflow: hidden; padding: .8cqw .4cqw 0; font: 700 3.1cqw/1.3 var(--f-hand); color: #37353f; text-align: center; white-space: nowrap; text-overflow: ellipsis; opacity: 0; transition: opacity .25s; }
+.gi-card:hover, .gi-card:focus-visible { transform: translateZ(7cqw); box-shadow: -7cqw 9cqw 6cqw rgba(30, 28, 40, .28); outline: none; }
+.gi-card:hover figcaption, .gi-card:focus-visible figcaption { opacity: 1; }
+.gi-card:focus-visible { box-shadow: 0 0 0 .8cqw var(--coral, #e8836f), -7cqw 9cqw 6cqw rgba(30, 28, 40, .28); }
+@media (prefers-reduced-motion: reduce) { .gi-card { transition: none; } }
