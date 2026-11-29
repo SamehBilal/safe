@@ -169,12 +169,23 @@ const LOOKS = {
 		<path d="M156 262 L140 252 L142 272 Z M156 262 L172 252 L170 272 Z M156 262 L150 284 M156 262 L162 284" fill="${red}" stroke="${red}" stroke-width="2"/>
 		<path d="M92 346 C120 358 186 358 212 342 C210 378 196 412 170 438 C160 446 150 446 140 438 C114 414 98 382 92 346 Z" fill="#fffaf4" stroke="${red}" stroke-width="3"/>`; },
 		over: () => '<ellipse cx="70" cy="384" rx="16" ry="9" fill="#fffaf4" stroke="#e0d6c8" stroke-width="1.4"/><ellipse cx="223" cy="383" rx="16" ry="9" fill="#fffaf4" stroke="#e0d6c8" stroke-width="1.4"/>',
-		head: () => '<path d="M112 54 C126 26 178 26 194 54" fill="none" stroke="#c62828" stroke-width="5" stroke-linecap="round"/><path d="M152 30 L126 16 L128 44 Z M152 30 L178 16 L176 44 Z" fill="#c62828" stroke="#8e1b1b" stroke-width="1.6"/><circle cx="152" cy="30" r="5" fill="#8e1b1b"/>' }
+		head: () => '<path d="M112 54 C126 26 178 26 194 54" fill="none" stroke="#c62828" stroke-width="5" stroke-linecap="round"/><path d="M152 30 L126 16 L128 44 Z M152 30 L178 16 L176 44 Z" fill="#c62828" stroke="#8e1b1b" stroke-width="1.6"/><circle cx="152" cy="30" r="5" fill="#8e1b1b"/>' },
+	/* the black lace teddy: a halter at the neck, a lace panel down the middle from the neck that narrows at the waist
+	   and flares over the hips, cut high, the bust open at the sides and edged by thin straps from the halter */
+	'lace-teddy': { cover: 1, wear: () => {
+		const k = '#151518';
+		const body = 'M146 168 C138 200 130 230 128 262 C132 290 138 312 142 340 C128 352 112 362 100 370 C118 398 136 420 154 440 L158 440 C176 420 194 398 210 366 C198 360 184 352 170 340 C174 312 180 290 184 262 C182 230 174 200 166 168 Z';
+		const plunge = 'M154 186 C153 230 154 270 156 300 C158 270 159 230 158 186 Z';
+		return `<path d="${body} ${plunge}" fill-rule="evenodd" fill="${k}" opacity=".55"/>
+		<path d="${body} ${plunge}" fill-rule="evenodd" fill="url(#sx-lace)" stroke="${k}" stroke-width="2.2"/>
+		<path d="M132 156 C144 166 160 166 172 154" fill="none" stroke="${k}" stroke-width="5" stroke-linecap="round"/>
+		<path d="M146 166 L96 236 C100 262 114 282 130 290 M166 166 L212 238 C206 262 192 282 182 290 M150 168 L128 250 M162 168 L184 250" fill="none" stroke="${k}" stroke-width="1.8"/>
+		<circle cx="129" cy="262" r="2.6" fill="none" stroke="#c0c0c8" stroke-width="1.4"/><circle cx="183" cy="262" r="2.6" fill="none" stroke="#c0c0c8" stroke-width="1.4"/>`; } }
 };
 
 /* every piece that can be drawn, by the part it goes on: a wish names one of these as its `look` to be drawn on the figure */
 export const DRAWN = {
-	her: { body: [['gold-chains', 'طقم السلاسل', 'Gold chains'], ['dance', 'بدلة رقص', 'Belly-dance set'], ['ruffle-dress', 'فستان أحمر بكشكشة', 'Red ruffle dress'], ['bride', 'طقم عروسة أبيض', 'White bride set'], ['lace-body', 'بودي دانتيل', 'Lace body'], ['harness', 'طقم جلد', 'Leather harness'], ['fishnet-body', 'بودي ستوكينج شبك', 'Fishnet bodystocking'], ['nurse', 'بدلة ممرضة', 'Nurse costume'], ['maid', 'بدلة خدامة', 'French maid'], ['pirate', 'بدلة قرصانة', 'Pirate costume'], ['red-babydoll', 'بيبي دول أحمر', 'Red babydoll'], ['leopard', 'طقم نمر', 'Leopard set'], ['santa', 'طقم الكريسماس', 'Christmas set']],
+	her: { body: [['gold-chains', 'طقم السلاسل', 'Gold chains'], ['dance', 'بدلة رقص', 'Belly-dance set'], ['ruffle-dress', 'فستان أحمر بكشكشة', 'Red ruffle dress'], ['bride', 'طقم عروسة أبيض', 'White bride set'], ['lace-body', 'بودي دانتيل', 'Lace body'], ['harness', 'طقم جلد', 'Leather harness'], ['fishnet-body', 'بودي ستوكينج شبك', 'Fishnet bodystocking'], ['nurse', 'بدلة ممرضة', 'Nurse costume'], ['maid', 'بدلة خدامة', 'French maid'], ['pirate', 'بدلة قرصانة', 'Pirate costume'], ['red-babydoll', 'بيبي دول أحمر', 'Red babydoll'], ['leopard', 'طقم نمر', 'Leopard set'], ['santa', 'طقم الكريسماس', 'Christmas set'], ['lace-teddy', 'تيدي دانتيل أسود', 'Black lace teddy']],
 		leg: [['thigh-chain', 'سلسلة فخد', 'Thigh chain']], ankle: [['butterfly-anklet', 'خلخال فراشات', 'Butterfly anklet'], ['coin-anklet', 'خلخال عملات', 'Coin anklet']],
 		wrist: [['cuffs', 'قيود', 'Cuffs']], hand: [['cymbals', 'صاجات', 'Finger cymbals']], under: [['pearl-thong', 'بانتي لولي', 'Pearl thong']] },
 	him: { body: [['silk-pajama', 'بيجامة ساتان', 'Satin pyjamas'], ['silk-robe', 'روب حرير', 'Silk robe'], ['white-shirt', 'قميص أبيض', 'White shirt']], under: [['red-boxers', 'بوكسر أحمر', 'Red boxers']], neck: [['bow-tie', 'بابيون', 'Bow tie']], wrist: [['watch', 'ساعة', 'Watch']] }
