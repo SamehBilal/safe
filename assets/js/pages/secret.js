@@ -95,7 +95,9 @@ const photo = (id) => {
 		const r = await fetch(`content/secret/s/${id}.bin`);
 		if (!r.ok) throw new Error('missing');
 		const bytes = await open(skey, fromB64((await r.text()).trim()));
-		return URL.createObjectURL(new Blob([bytes], { type: bytes[0] === 0x89 ? 'image/png' : 'image/jpeg' }));
+		const tag = String.fromCharCode(...bytes.slice(4, 12)), riff = String.fromCharCode(...bytes.slice(8, 12));
+		const type = bytes[0] === 0x89 ? 'image/png' : tag.startsWith('ftypavi') ? 'image/avif' : riff === 'WEBP' ? 'image/webp' : 'image/jpeg';
+		return URL.createObjectURL(new Blob([bytes], { type }));
 	})());
 	return urls.get(id);
 };
@@ -502,7 +504,7 @@ async function room(main, s, data, lock) {
 			const list = outfit.filter((x) => partOf(x) === pid);
 			const wishBits = (x) => (wish ? `<span class="sx-wish__bits">${x.price ? `<b>${esc(x.price)}</b>` : ''}${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener noreferrer" data-stop>${L('فين نشتريها', 'Where to buy')} ↗</a>` : ''}${ok ? `<button type="button" class="link" data-got="${esc(x.id)}">${x.got ? L('✓ اشتريناها', '✓ Bought') : L('اشتريناها؟', 'Bought it?')}</button>${x.by === live.me() ? `<button type="button" class="link link--danger" data-unwish="${esc(x.id)}">${L('مسح', 'Delete')}</button>` : ''}` : ''}</span>` : '');
 			el.innerHTML = `<div class="sx-choose__h"><b>${esc(L(p.ar, p.en))}</b>${list.length ? `<button type="button" class="btn btn--sm btn--ghost" data-roll="${pid}">${doodle('dice', 16)} ${L('بالحظ', 'By luck')}</button>` : ''}</div>
-				<ul class="pool sx-pool">${list.map((x) => `<li class="has-img${dressed[pid] === x.id ? ' is-on' : ''}${x.got ? ' is-got' : ''}"><button type="button" data-wear="${esc(x.id)}">${pic(x).replace('<img', '<img class="pool__img"')}<span dir="auto">${esc(t(x.text))}</span></button>${wishBits(x)}</li>`).join('')}
+				<ul class="pool sx-pool">${list.map((x) => `<li class="has-img${dressed[pid] === x.id ? ' is-on' : ''}${x.got ? ' is-got' : ''}"><button type="button" data-wear="${esc(x.id)}">${pic(x).replace('<img', '<img class="pool__img"')}<span dir="auto">${esc(t(x.text))}</span></button>${x.more?.length ? `<span class="sx-more">${x.more.map((m) => `<img class="zoom" data-secret="${esc(m)}" alt="${esc(t(x.text))}" loading="lazy">`).join('')}</span>` : ''}${wishBits(x)}</li>`).join('')}
 				<li class="sx-none${dressed[pid] ? '' : ' is-on'}"><button type="button" data-wear="">✕<span>${L('ولا حاجة', 'Nothing')}</span></button></li></ul>
 				${wish && ok ? `<details class="composer sx-wish-add"${list.length ? '' : ' open'}>
 					<summary><span>${doodle('gift', 20)}</span> ${L(`حتة لـ«${p.ar}» نفسنا فيها`, `A piece for “${p.en}” we wish for`)}</summary>

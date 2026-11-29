@@ -111,12 +111,35 @@ const LOOKS = {
 		<path d="M100 318 C130 330 170 330 198 318 L199 332 C170 344 130 344 100 332 Z" fill="${lace}"/>
 		<path d="M110 334 L196 334 L208 450${ruffle(208, 98, 450, 9, 9)} Z" fill="#ffffff" stroke="#bdb3a6" stroke-width="1.4"/>
 		<path d="M150 334 L132 318 L132 350 Z M150 334 L168 318 L168 350 Z" fill="${lace}" stroke="#bdb3a6" stroke-width="1"/>`; },
-		head: () => `<path d="M114 52 C128 28 178 28 192 54" fill="none" stroke="#f4efe8" stroke-width="8" stroke-linecap="round"/><path d="M118 44${ruffle(118, 188, 44, 7, -8)}" fill="none" stroke="#bdb3a6" stroke-width="1.2"/>` }
+		head: () => `<path d="M114 52 C128 28 178 28 192 54" fill="none" stroke="#f4efe8" stroke-width="8" stroke-linecap="round"/><path d="M118 44${ruffle(118, 188, 44, 7, -8)}" fill="none" stroke="#bdb3a6" stroke-width="1.2"/>` },
+	/* the pirate: a sheer black off-shoulder top with puffed three-quarter sleeves over a black bandeau, a red corset
+	   belt laced in black down the front, a red ruffled mini skirt, black sheer thigh-highs to her heels, and the black
+	   bandana with its skull and crossbones and an eye patch */
+	pirate: { cover: 1, wear: () => {
+		const red = '#c62828', dark = '#8e1b1b', k = '#151518';
+		const lace = Array.from({ length: 6 }, (_, i) => { const y = 300 + i * 9.5; return `M146 ${y} L164 ${y + 6} M164 ${y} L146 ${y + 6}`; }).join(' ');
+		return `<rect x="0" y="548" width="${W}" height="${H - 548}" fill="${k}" opacity=".72" mask="url(#sx-her)"/>
+		<rect x="0" y="542" width="${W}" height="16" fill="${k}" mask="url(#sx-her)"/>
+		<rect x="0" y="168" width="${W}" height="124" fill="${k}" opacity=".5" mask="url(#sx-her)"/>
+		<path d="M64 182 C110 172 196 172 244 182" fill="none" stroke="${k}" stroke-width="5" stroke-linecap="round"/>
+		<path d="${BRA}" fill="${k}"/>
+		<path d="M96 288 C128 300 176 300 204 286 L199 318 C201 330 205 342 209 352 C176 364 132 364 91 354 C95 342 99 330 100 318 Z" fill="${red}" stroke="${dark}" stroke-width="2"/>
+		<path d="M96 292 C128 304 176 304 203 290 M92 350 C132 360 176 360 208 348" fill="none" stroke="${k}" stroke-width="2.4"/>
+		<path d="${lace}" stroke="${k}" stroke-width="1.6"/>
+		<path d="M155 356 C150 380 146 400 150 424 M155 356 C160 382 166 402 162 428" fill="none" stroke="${k}" stroke-width="1.6"/>
+		<path d="M90 358 C120 372 186 372 212 360 L230 446${ruffle(230, 76, 446, 11, 12)} Z" fill="${red}" stroke="${dark}" stroke-width="2"/>
+		<path d="M110 372 L102 440 M134 376 L130 446 M158 378 L158 448 M182 376 L186 446 M204 370 L214 440" stroke="${dark}" stroke-width="1.2" opacity=".55"/>`; },
+		arms: () => `<rect x="0" y="168" width="${W}" height="170" fill="#151518" opacity=".8" mask="url(#sx-her)" clip-path="url(#sx-arms)"/>
+		<path d="M34 322 C44 340 66 340 80 330 M212 330 C226 342 248 340 260 322" fill="none" stroke="#151518" stroke-width="4" stroke-linecap="round"/>`,
+		head: () => `<path d="M106 66 C104 18 196 8 202 64 C176 52 134 52 106 66 Z" fill="#151518"/>
+		<path d="M196 54 L218 72 L208 78 Z M196 56 L212 84 L202 86 Z" fill="#151518"/>
+		<circle cx="154" cy="32" r="5" fill="#f4f0ea"/><path d="M146 40 L162 46 M162 40 L146 46" stroke="#f4f0ea" stroke-width="1.8" stroke-linecap="round"/>
+		<path d="M112 74 L196 66" stroke="#151518" stroke-width="2"/><ellipse cx="140" cy="86" rx="11" ry="9" fill="#151518"/>` }
 };
 
 /* every piece that can be drawn, by the part it goes on: a wish names one of these as its `look` to be drawn on the figure */
 export const DRAWN = {
-	her: { body: [['gold-chains', 'طقم السلاسل', 'Gold chains'], ['dance', 'بدلة رقص', 'Belly-dance set'], ['ruffle-dress', 'فستان أحمر بكشكشة', 'Red ruffle dress'], ['bride', 'طقم عروسة أبيض', 'White bride set'], ['lace-body', 'بودي دانتيل', 'Lace body'], ['harness', 'طقم جلد', 'Leather harness'], ['fishnet-body', 'بودي ستوكينج شبك', 'Fishnet bodystocking'], ['nurse', 'بدلة ممرضة', 'Nurse costume'], ['maid', 'بدلة خدامة', 'French maid']],
+	her: { body: [['gold-chains', 'طقم السلاسل', 'Gold chains'], ['dance', 'بدلة رقص', 'Belly-dance set'], ['ruffle-dress', 'فستان أحمر بكشكشة', 'Red ruffle dress'], ['bride', 'طقم عروسة أبيض', 'White bride set'], ['lace-body', 'بودي دانتيل', 'Lace body'], ['harness', 'طقم جلد', 'Leather harness'], ['fishnet-body', 'بودي ستوكينج شبك', 'Fishnet bodystocking'], ['nurse', 'بدلة ممرضة', 'Nurse costume'], ['maid', 'بدلة خدامة', 'French maid'], ['pirate', 'بدلة قرصانة', 'Pirate costume']],
 		leg: [['thigh-chain', 'سلسلة فخد', 'Thigh chain']], ankle: [['butterfly-anklet', 'خلخال فراشات', 'Butterfly anklet'], ['coin-anklet', 'خلخال عملات', 'Coin anklet']],
 		wrist: [['cuffs', 'قيود', 'Cuffs']], hand: [['cymbals', 'صاجات', 'Finger cymbals']], under: [['pearl-thong', 'بانتي لولي', 'Pearl thong']] },
 	him: { body: [['silk-pajama', 'بيجامة ساتان', 'Satin pyjamas'], ['silk-robe', 'روب حرير', 'Silk robe'], ['white-shirt', 'قميص أبيض', 'White shirt']], under: [['red-boxers', 'بوكسر أحمر', 'Red boxers']], neck: [['bow-tie', 'بابيون', 'Bow tie']], wrist: [['watch', 'ساعة', 'Watch']] }
