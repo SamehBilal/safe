@@ -402,7 +402,7 @@ export default {
 		live.hydrateSketches(main);
 		/* our names on the ribbon swell, warm and glow as a pointer or a finger comes near them (prox.js, after Maseone's
 		   «Proximity Type») */
-		prox($('.hm-hero .ribbon', main), { zone: $('.hm-hero', main), hot: '#ffd66b', r: 150 });
+		prox($('.hm-hero .ribbon', main), { zone: $('.hm-hero', main), hot: '#ff9fb8', r: 150 });
 		yearStage(main, this.years || []);
 		noteByAir(main, App.story);
 		const box = $('#hm-rand', main);
