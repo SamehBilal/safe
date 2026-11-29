@@ -400,8 +400,8 @@ export default {
 	},
 	after(main) {
 		live.hydrateSketches(main);
-		/* our names on the ribbon swell, warm and glow as a pointer or a finger comes near them (prox.js, after Pavel
-		   Laptev's «Proximity Type») */
+		/* our names on the ribbon swell, warm and glow as a pointer or a finger comes near them (prox.js, after Maseone's
+		   «Proximity Type») */
 		prox($('.hm-hero .ribbon', main), { zone: $('.hm-hero', main), hot: '#ffd66b', r: 150 });
 		yearStage(main, this.years || []);
 		noteByAir(main, App.story);
