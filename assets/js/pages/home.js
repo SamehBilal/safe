@@ -3,6 +3,7 @@ import { doodle } from '../doodles.js';
 import * as live from '../live.js';
 import { GOVERNORATES } from '../egypt.js';
 import { fly } from '../airmsg.js';
+import { prox } from '../prox.js';
 const GOV = Object.fromEntries(GOVERNORATES.map((g) => [g.id, g]));
 
 /* Home: our life at a glance, top to bottom —
@@ -399,6 +400,9 @@ export default {
 	},
 	after(main) {
 		live.hydrateSketches(main);
+		/* our names on the ribbon swell, warm and glow as a pointer or a finger comes near them (prox.js, after Pavel
+		   Laptev's «Proximity Type») */
+		prox($('.hm-hero .ribbon', main), { zone: $('.hm-hero', main), hot: '#ffd66b', r: 150 });
 		yearStage(main, this.years || []);
 		noteByAir(main, App.story);
 		const box = $('#hm-rand', main);

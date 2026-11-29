@@ -3,6 +3,7 @@ import { listPage, shorten } from '../listpage.js';
 import { doodle } from '../doodles.js';
 import * as live from '../live.js';
 import { fly } from '../airmsg.js';
+import { prox } from '../prox.js';
 
 /* What the boys said, as «قاموس الولاد» — the boys' own dictionary: every word they made up or got wrong is an entry,
    in alphabetical order under its letter like a real dictionary — the word in big, whose it is and how old he was,
@@ -46,6 +47,7 @@ export default listPage({
 			<div class="sy-book__page sy-book__entry" id="sy-turn" aria-live="polite"></div>
 			<span class="sy-glass" aria-hidden="true"><svg viewBox="0 0 60 60"><circle cx="24" cy="24" r="16"/><path d="M36 36 54 54"/></svg></span>
 		</div>
+		${items.length ? `<p class="sy-prox" aria-hidden="true" dir="auto">${items.slice().sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 10).map((x) => `<span>${esc(x.said)}</span>`).join(' <i>·</i> ')}</p>` : ''}
 	</div>`,
 	card: (x, c) => `<article class="lp-card sy-entry" style="--c:${esc(colorOf(c, x.kid))}" data-letter="${esc(letterOf(x.said))}">
 		<h3 class="sy-entry__word" dir="auto">${esc(x.said)}</h3>
@@ -57,6 +59,10 @@ export default listPage({
 	</article>`,
 	/* the first word under each letter gets the letter as a tab, like a dictionary's thumb index; and the open page above the title turning */
 	painted: (root, items, c) => {
+		/* the newest words in a thin line under the book, each swelling as a pointer or a finger passes over it
+		   (prox.js, after Pavel Laptev's «Proximity Type») */
+		const line = document.querySelector('.sy-prox:not(.px-on)');
+		if (line) prox(line, { zone: line.closest('.sy-dict') });
 		const list = root.querySelector('#lp-list');
 		let last = '';
 		for (const el of [...list.querySelectorAll('.sy-entry')]) {

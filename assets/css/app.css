@@ -992,3 +992,10 @@ a.am-flag { pointer-events: auto; cursor: pointer; }
 .rm-count .kn span { font-weight: inherit; color: inherit; background: none; }
 .rm-count .kn .kn-d, .rm-count .kn .kn-size { padding: .06em .1em .14em; }
 .rm-count .kn .kn-s { padding: 0; }
+
+/* ---------- words that swell as you come near (prox.js) ---------- */
+.px-on { --px-hot: var(--coral, #e8836f); }
+.px { display: inline-block; transform-origin: 50% 65%; scale: calc(1 + var(--c, 0) * .4); color: color-mix(in srgb, currentColor, var(--px-hot) calc(var(--c, 0) * 100%)); text-shadow: 0 0 calc(var(--c, 0) * 18px) color-mix(in srgb, var(--px-hot) calc(var(--c, 0) * 85%), transparent); transition: scale .2s ease-out, color .2s, text-shadow .2s; }
+/* the dictionary's newest words, thin, in a line under the book */
+.sy-prox { max-width: 760px; margin: 18px auto 0; padding: 0 var(--gutter, 16px); text-align: center; font: 400 clamp(1.25rem, 3.6vw, 1.9rem)/2 var(--f-hand, serif); color: var(--muted, #6b6875); }
+.sy-prox i { font-style: normal; opacity: .4; margin: 0 .2em; }
