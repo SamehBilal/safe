@@ -1018,3 +1018,20 @@ a.am-flag { pointer-events: auto; cursor: pointer; }
 .gi-card:hover figcaption, .gi-card:focus-visible figcaption { opacity: 1; }
 .gi-card:focus-visible { box-shadow: 0 0 0 .8cqw var(--coral, #e8836f), -7cqw 9cqw 6cqw rgba(30, 28, 40, .28); }
 @media (prefers-reduced-motion: reduce) { .gi-card { transition: none; } }
+/* the table fills the whole left side of the album's top, from the screen's edge to the middle and up to the top bar,
+   fading into the page toward the words; on a phone it's a band across the top, fading into the page below */
+.gh-top:has(.gi) { position: relative; padding-top: 0; overflow: hidden; }
+.gh-top:has(.gi) > .wrap, .gh-top:has(.gi) .gh { position: static; }
+@media (min-width: 761px) {
+	.gh:has(.gi) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: clamp(440px, 44vw, 640px); padding: 24px 0; }
+	.gh:has(.gi) .gh-body { grid-column: 1; grid-row: 1; }
+	:root[dir="ltr"] .gh:has(.gi) .gh-body { grid-column: 2; }
+	.gh-wall:has(.gi) { position: absolute; top: 0; bottom: 0; left: 0; width: 54%; aspect-ratio: auto; border-radius: 0;
+		-webkit-mask-image: linear-gradient(to right, #000 60%, transparent 98%), linear-gradient(to bottom, #000 74%, transparent 100%); -webkit-mask-composite: source-in;
+		mask-image: linear-gradient(to right, #000 60%, transparent 98%), linear-gradient(to bottom, #000 74%, transparent 100%); mask-composite: intersect; }
+	.gh-wall:has(.gi) .gi { width: 130cqw; }
+}
+@media (max-width: 760px) {
+	.gh-wall:has(.gi) { width: 100vw; margin-inline: calc(50% - 50vw); aspect-ratio: 100 / 80; border-radius: 0;
+		-webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%); mask-image: linear-gradient(to bottom, #000 70%, transparent 100%); }
+}
