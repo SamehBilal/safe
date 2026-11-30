@@ -886,3 +886,44 @@ svg.k-dr { fill: none; stroke: #37353f; stroke-width: 1.8; stroke-linecap: round
 .pn-wg.mega-nights .mg-kind b { font-size: .9rem; line-height: 1.3; }
 .pn-wg.mega-nights .mg-kind small { display: none; }
 /* ==== end of phone widgets ==== */
+
+/* the phone menu, tidied: the torn calendar across the whole card; the ID cards stacked (photo, then name and age) so
+   a long name fits; the eight draws as two-across chips, the icon beside the name; tonight's sky without its heading
+   and question so it fits its row; and four of our big days, two by two */
+.wgx-days .mg-cards > .mg-card:nth-child(n+4) { display: none; }
+.pn-wg .wgx-days .mg-cards { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pn-wg .wgx-days .mg-cards > .mg-card:nth-child(4) { display: flex; }
+.pn-wg .wgx-days .mg-card { aspect-ratio: auto; border-radius: 14px; }
+.pn-wg .wgx-days .mg-card-t { padding: 8px 10px; min-width: 0; }
+.pn-wg .wgx-days .mg-card-t b { font-size: 1.05rem; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pn-wg .wgx-days .mg-card-t small { font-size: .72rem; }
+
+.pn-wg.mega-people .wgx-cal > .mg-cal { align-self: stretch; display: grid; margin: 14px 12px 4px; }
+
+.pn-wg .wg-kids { gap: 12px; padding: 0 2px 6px; }
+.pn-wg .wg-kidc__badge { gap: 6px; padding-bottom: 8px; }
+.pn-wg .wg-kidc__band { padding: 17px 8px 6px; font-size: .9rem; }
+.pn-wg .wg-kidc__row { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 4px; padding: 0 8px; }
+.pn-wg .wg-kidc__pic { width: 44px; }
+.pn-wg .wg-kidc__id { justify-items: center; gap: 3px; text-align: center; max-width: 100%; }
+.pn-card.pn-wg .wg-kidc__name { max-width: 100%; font-size: 1.05rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pn-wg .wg-kidc__id small { justify-self: center; white-space: nowrap; font-size: .7rem; }
+.pn-wg .wg-kidc__bday { padding: 0 8px; font-size: .66rem; line-height: 1.25; }
+.pn-wg .wg-kidc__code { height: 12px; }
+
+.pnav .pn-wg.mega-nights .mg-kinds, .wgp-phone .pn-wg.mega-nights .mg-kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 8px 10px; }
+.pnav .pn-wg.mega-nights .mg-kind, .wgp-phone .pn-wg.mega-nights .mg-kind { display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-height: 0; min-width: 0; padding: 4px 10px; text-align: start; overflow: hidden; }
+.pn-wg.mega-nights .mg-kind-e { flex: none; margin: 0; font-size: 1rem; line-height: 0; }
+.pn-wg.mega-nights .mg-kind-e svg { width: 22px; height: 22px; }
+.pn-wg.mega-nights .mg-kind b { min-width: 0; font-size: .8rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:lang(ar) .pn-wg.mega-nights .mg-kind b { font-size: .98rem; line-height: 1.5; }
+
+.pn-wg .mg-sky { gap: 12px; min-height: 0; height: calc(100% - 6px); margin-top: 6px; padding: 8px 14px; }
+.pn-wg .mg-sky .mg-moon { width: 50px; height: 50px; }
+.pn-wg .mg-sky-h, .pn-wg .mg-sky-q { display: none; }
+.pn-wg .mg-sky-tx { min-width: 0; }
+.pn-wg .mg-sky-tx b { font-size: 1.15rem; }
+.pn-wg .mg-sky-how { font-size: .72rem; }
+.pn-wg .mg-sky-tx small { margin-top: 3px; padding-top: 4px; font-size: .72rem; flex-wrap: nowrap; }
+.pn-wg .mg-sky-k { white-space: nowrap; padding: 0 8px 0 6px; }
+.pn-wg .mg-sky-k svg { width: 15px; height: 15px; }

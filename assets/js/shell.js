@@ -857,7 +857,7 @@ function houseHTML(here) {
 export const WIDGETS = [
 	/* حكايتنا */
 	{ id: 'days', g: 'story', size: 'board', ar: 'الأيام الفارقة', en: 'Our big days', dar: 'تلات صور من أيامنا الكبيرة، كل واحدة بتاريخها', den: 'Three of our big days, in photos',
-		html: (s) => { const ch = (s.chapters || []).slice(0, 3); return ch.length ? `<div class="mg-cards">${ch.map((c) => `<a class="mg-card" href="chapter.html?id=${esc(c.id)}" data-media-box>${img(anyPhoto(c), '', 'mg-cover')}<span class="mg-card-t"><b>${T(c.title)}</b><small>${fmtDate(c.date)}</small></span></a>`).join('')}</div>` : ''; } },
+		html: (s) => { const ch = (s.chapters || []).slice(0, 4); return ch.length ? `<div class="mg-cards">${ch.map((c) => `<a class="mg-card" href="chapter.html?id=${esc(c.id)}" data-media-box>${img(anyPhoto(c), '', 'mg-cover')}<span class="mg-card-t"><b>${T(c.title)}</b><small>${fmtDate(c.date)}</small></span></a>`).join('')}</div>` : ''; } },
 	{ id: 'band', g: 'story', size: 'strip', ar: 'النهارده في حكايتنا', en: 'Today in our story', dar: 'لو النهارده فيه ذكرى بتظهر هنا بصورتها', den: 'Today’s moment, if there is one',
 		html: (s) => {
 			const todays = (s.timeline || []).filter((x) => !x.when && isToday(x.date)), today = todays.find((x) => firstPhoto(x)) || todays[0], ph = today && firstPhoto(today);
@@ -1180,7 +1180,7 @@ function skyHTML(a) {
 			<span class="mg-sky-h">${L('قمر الليلة', 'Tonight’s moon')}</span>
 			<b>${esc(moon.name)}</b>
 			<span class="mg-sky-how">${esc(moon.how)}</span>
-			<small>${L('ونسهر على إيه الليلة؟', 'What shall we do tonight?')} <span class="mg-sky-k" style="--c:${k.color}">${doodle(k.emoji, 18)} ${esc(L(k.ar, k.en))}</span> ${App.arrow}</small>
+			<small><span class="mg-sky-q">${L('ونسهر على إيه الليلة؟', 'What shall we do tonight?')}</span> <span class="mg-sky-k" style="--c:${k.color}">${doodle(k.emoji, 18)} ${esc(L(k.ar, k.en))}</span> ${App.arrow}</small>
 		</span>`;
 }
 
@@ -1825,9 +1825,9 @@ function owl() {
    pages the ordinary way. */
 // every page of ours — written by tools/heads.mjs (which tools/build.mjs runs) from the pages themselves, so a new page
 // joins by itself; a page left out of here would reload and stop the song
-const PAGE_IDS = new Set(['adventures', 'anniversaries', 'atlas', 'beforeus', 'birthday', 'books', 'calendar', 'capsule', 'chapter', 'chapters', 'chats', 'chores', 'clubs', 'debts', 'distances', 'draw', 'drawings', 'duties', 'expenses', 'family', 'favorites', 'firsts', 'fixes', 'food', 'gallery', 'games', 'gifts', 'goals', 'growth', 'guestbook', 'health', 'hosting', 'home', 'journal', 'journey', 'journeys', 'letters', 'meals', 'member', 'minute', 'moment', 'movies', 'music', 'nokta', 'notes', 'numbers', 'offline', 'onthisday', 'ourfirsts', 'papers', 'people', 'posts', 'ramadan', 'remember', 'routine', 'sayings', 'school', 'search', 'secret', 'settings', 'shopping', 'story', 'tickets', 'trip', 'warranty', 'widgets', 'wishes', 'yearly', 'years']);
+const PAGE_IDS = new Set(['adventures', 'anniversaries', 'atlas', 'beforeus', 'birthday', 'books', 'calendar', 'capsule', 'chapter', 'chapters', 'chats', 'chores', 'clubs', 'debts', 'distances', 'draw', 'drawings', 'duties', 'expenses', 'family', 'favorites', 'firsts', 'fixes', 'food', 'gallery', 'games', 'gifts', 'goals', 'growth', 'guestbook', 'health', 'hosting', 'home', 'home', 'journal', 'journey', 'journeys', 'letters', 'meals', 'member', 'minute', 'moment', 'movies', 'music', 'nokta', 'notes', 'numbers', 'offline', 'onthisday', 'ourfirsts', 'papers', 'people', 'posts', 'ramadan', 'remember', 'routine', 'sayings', 'school', 'search', 'secret', 'settings', 'shopping', 'story', 'tickets', 'trip', 'warranty', 'widgets', 'wishes', 'yearly', 'years']);
 /* the stylesheet a page has besides the shared ones (its <head>, written by tools/heads.mjs), put in when it's reached this way */
-const OWN_CSS = { adventures: 'more', anniversaries: 'more', beforeus: 'more', chats: 'more', clubs: 'more', debts: 'more', drawings: 'more', duties: 'more', expenses: 'more', family: 'more', favorites: 'more', fixes: 'more', food: 'more', gifts: 'more', growth: 'more', guestbook: 'more', health: 'more', hosting: 'more', home: 'home', letters: 'letters', meals: 'more', minute: 'more', moment: 'more', music: 'discshelf', nokta: 'more', offline: 'more', onthisday: 'more', ourfirsts: 'more', papers: 'more', people: 'more', remember: 'more', routine: 'more', sayings: 'more', school: 'more', secret: 'secret', shopping: 'more', tickets: 'more', warranty: 'more' };
+const OWN_CSS = { adventures: 'more', anniversaries: 'more', beforeus: 'more', chats: 'more', clubs: 'more', debts: 'more', drawings: 'more', duties: 'more', expenses: 'more', family: 'more', favorites: 'more', fixes: 'more', food: 'more', gifts: 'more', growth: 'more', guestbook: 'more', health: 'more', hosting: 'more', home: 'home', home: 'home', letters: 'letters', meals: 'more', minute: 'more', moment: 'more', music: 'discshelf', nokta: 'more', offline: 'more', onthisday: 'more', ourfirsts: 'more', papers: 'more', people: 'more', remember: 'more', routine: 'more', sayings: 'more', school: 'more', secret: 'secret', shopping: 'more', tickets: 'more', warranty: 'more' };
 function ownCSS(id) {
 	const name = OWN_CSS[id];
 	if (!name || $(`link[href$="css/${name}.css"]`)) return Promise.resolve();
