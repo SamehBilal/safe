@@ -1,4 +1,4 @@
-import { L, Y, esc, pageHead, related, App, $, t, img, hydrate, num, longDate, REDUCE } from '../shell.js';
+import { L, Y, esc, pageHead, related, App, $, t, img, hydrate, num, longDate, REDUCE, qs } from '../shell.js';
 import { doodle } from '../doodles.js';
 import * as live from '../live.js';
 import * as radio from '../radio.js';
@@ -9,7 +9,10 @@ import * as radio from '../radio.js';
    The top: a strip of film running past, its frames our own photos with the year on each, and under it how many
    memories, how long the minute really is, which song goes with it (or a random one), and Play.
    Each photo fills the whole width of the player: a blurred copy of it fills the frame behind, and the photo sits on
-   top whole, so a tall photo has no black bars. */
+   top whole, so a tall photo has no black bars.
+   minute.html?play (the link on our NFC card) starts it straight away, over the whole screen: the photos begin at
+   once; a phone won't go truly full screen or start a song without a touch, so if those are held back, the first tap
+   anywhere does both. ✕ puts it back in the page. */
 const STEP = 3200;
 const yr = (y) => num(+y).replace(/[٬,]/g, '');
 let bye = null;
@@ -121,12 +124,49 @@ export default {
 		$('#mn-prev', main).onclick = () => go(i - 1);
 		$('#mn-next', main).onclick = () => go(i + 1);
 		$('#mn-full', main).onclick = () => (document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen?.());
-		slide.onclick = () => play.click();
+		slide.onclick = () => { if (!stage.classList.contains('is-full')) play.click(); };
 		stage.onkeydown = (e) => { if (e.key === 'ArrowLeft') go(App.lang === 'ar' ? i + 1 : i - 1); if (e.key === 'ArrowRight') go(App.lang === 'ar' ? i - 1 : i + 1); if (e.key === ' ') { e.preventDefault(); play.click(); } };
 		let x0 = null;
 		slide.ontouchstart = (e) => { x0 = e.touches[0].clientX; };
 		slide.ontouchend = (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) go(i + ((dx < 0) !== (App.lang === 'ar') ? 1 : -1)); };
 		show();
 		nowLine();
+
+		/* ?play: straight into the film, over the whole screen */
+		if (qs('play') !== null) {
+			const close = document.createElement('button');
+			close.type = 'button';
+			close.className = 'mn-close';
+			close.setAttribute('aria-label', L('اقفل', 'Close'));
+			close.textContent = '✕';
+			const hint = document.createElement('button');
+			hint.type = 'button';
+			hint.className = 'mn-tap';
+			hint.hidden = true;
+			hint.innerHTML = `${doodle('music', 18)} ${Y('دوس عشان الأغنية والشاشة كلها', 'دوسي عشان الأغنية والشاشة كلها', 'Tap for the song and the full screen')}`;
+			stage.append(close, hint);
+			stage.classList.add('is-full');
+			document.documentElement.classList.add('mn-locked');
+			const unfull = () => {
+				stage.classList.remove('is-full');
+				document.documentElement.classList.remove('mn-locked');
+				close.remove(); hint.remove();
+				if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+				history.replaceState(null, '', location.pathname);
+			};
+			close.onclick = (e) => { e.stopPropagation(); unfull(); };
+			const touched = () => {
+				hint.hidden = true;
+				if (!document.fullscreenElement) stage.requestFullscreen?.().catch(() => {});
+				if (songs.length && !radio.state().playing) songStart(true);
+			};
+			stage.addEventListener('pointerdown', (e) => { if (e.target !== close) touched(); }, { once: true });
+			const p = bye; bye = () => { p(); document.documentElement.classList.remove('mn-locked'); };
+			go(0);
+			start(true);
+			stage.requestFullscreen?.().catch(() => {});
+			// the song or the full screen held back until a touch: say so
+			setTimeout(() => { if (stage.classList.contains('is-full') && ((songs.length && !radio.state().playing) || !document.fullscreenElement)) hint.hidden = false; }, 1200);
+		}
 	}
 };
