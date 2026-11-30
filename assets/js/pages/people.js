@@ -1,4 +1,4 @@
-import { L, Y, esc, num, $ } from '../shell.js';
+import { L, Y, esc, num, $, App } from '../shell.js';
 import { listPage } from '../listpage.js';
 import { doodle } from '../doodles.js';
 import * as live from '../live.js';
@@ -24,6 +24,9 @@ const sinceOf = (x, before) => { const l = lastOf(x, before); return l ? dayN(li
 const dueOf = (x, before) => { const s = sinceOf(x, before); return s === null ? 99 : s / everyOf(x.every)[3]; };
 const reachedToday = (x) => (x.reached || []).includes(live.today());
 const hash = (str) => { let h = 2166136261; for (const ch of str) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+/* a name or a note in English when there is one (the family tree's people come with both) */
+const nm = (x) => (App.lang === 'en' && x.en) || x.name;
+const nt = (x) => (App.lang === 'en' && x.noteEn) || x.note;
 const first = (name) => String(name || '').trim().split(/\s+/)[0] || '?';
 
 /* the jar: whoever's waited longest — a third of everyone, at least three — ordered by how long, today's reaches not counted */
@@ -59,7 +62,7 @@ function ago(x) {
 	if (s === 1) return L('آخر مرة امبارح', 'Last time yesterday');
 	return L(`آخر مرة من ${num(s)} يوم`, `Last time ${s} days ago`);
 }
-const face = (x, size = 'md') => `<span class="pp-face pp-face--${size}" style="--c:${relOf(x.rel)[3]}">${x.photo ? `<img data-sketch="${esc(x.photo)}" alt="" loading="lazy">` : `<b>${esc([...first(x.name)][0])}</b>`}</span>`;
+const face = (x, size = 'md') => `<span class="pp-face pp-face--${size}" style="--c:${relOf(x.rel)[3]}">${x.photo ? `<img data-sketch="${esc(x.photo)}" alt="" loading="lazy">` : `<b>${esc([...first(nm(x))][0])}</b>`}</span>`;
 const reachBtns = (x, big) => `
 	${x.phone ? `<a class="btn btn--sm${big ? ' btn--light' : ' btn--ghost'}" href="tel:${esc(telOf(x.phone))}">${doodle('phone', 16)} ${L('مكالمة', 'Call')}</a>` : ''}
 	${waOf(x.phone) ? `<a class="btn btn--sm btn--ghost" href="${esc(waOf(x.phone))}" target="_blank" rel="noopener noreferrer">${doodle('chat', 16)} ${L('واتساب', 'WhatsApp')}</a>` : ''}`;
@@ -86,7 +89,7 @@ export default listPage({
 		const fill = Math.max(10, slips.length);
 		return `<div class="pp-b">
 			<div class="pp-jar">
-				${p ? `<span class="pp-slip pp-slip--out" style="--c:${relOf(p.rel)[3]}"><small>${L('النهارده', 'Today')}</small><b dir="auto">${esc(p.name)}</b></span>` : ''}
+				${p ? `<span class="pp-slip pp-slip--out" style="--c:${relOf(p.rel)[3]}"><small>${L('النهارده', 'Today')}</small><b dir="auto">${esc(nm(p))}</b></span>` : ''}
 				<span class="pp-jar__lid"></span>
 				<span class="pp-jar__glass">
 					${Array.from({ length: fill }, (_, i) => { const x = slips[i]; const c = x ? relOf(x.rel)[3] : '#c9c2b4'; return `<i class="pp-slip" style="--c:${c};--x:${(i * 37) % 78 + 6}%;--y:${Math.floor(i / 4) * 17}px;--r:${((i * 53) % 50) - 25}deg"></i>`; }).join('')}
@@ -112,9 +115,9 @@ export default listPage({
 				${face(p, 'lg')}
 				<div class="pp-today__body">
 					<p class="pp-today__k">${mode === 'run' ? L('المرة دي هنسأل على', 'This time, let’s ask after') : L('النهارده هنسأل على', 'Today, let’s ask after')}</p>
-					<h2 class="pp-today__name" dir="auto">${esc(p.name)}</h2>
+					<h2 class="pp-today__name" dir="auto">${esc(nm(p))}</h2>
 					<p class="pp-today__meta"><span class="pp-rel">${esc(L(relOf(p.rel)[1], relOf(p.rel)[2]))}</span> <span>${ago(p)}</span></p>
-					${p.note ? `<p class="pp-today__note" dir="auto">${doodle('pen', 15)} ${esc(p.note)}</p>` : ''}
+					${p.note ? `<p class="pp-today__note" dir="auto">${doodle('pen', 15)} ${esc(nt(p))}</p>` : ''}
 					<div class="pp-today__act">
 						${reachBtns(p, true)}
 						${ok ? (reachedToday(p) ? `<span class="pp-done">${doodle('heart', 16)} ${L('اتواصلنا ♥', 'Reached ♥')}</span>` : `<button class="btn btn--sm btn--coral" type="button" data-reach="${esc(p.id)}">${doodle('heart', 16)} ${L('اتواصلنا', 'We reached out')}</button>`) : ''}
@@ -136,7 +139,7 @@ export default listPage({
 			<div class="pp-card__main">
 				${face(x)}
 				<div>
-					<h3 dir="auto">${esc(x.name)}</h3>
+					<h3 dir="auto">${esc(nm(x))}</h3>
 					<p class="pp-card__ago">${ago(x)}${late ? ` · <em>${L('وحشناه', 'overdue')}</em>` : ''}</p>
 				</div>
 			</div>
@@ -145,7 +148,7 @@ export default listPage({
 				${x.who ? `<span>${doodle('handshake', 15)} ${esc(c.whoName(x.who))}</span>` : ''}
 				${x.phone ? `<span dir="ltr">${doodle('phone', 15)} ${esc(x.phone)}</span>` : ''}
 			</p>
-			${x.note ? `<p class="pp-card__note" dir="auto">${esc(x.note)}</p>` : ''}
+			${x.note ? `<p class="pp-card__note" dir="auto">${esc(nt(x))}</p>` : ''}
 			<div class="pp-card__act">
 				${reachBtns(x)}
 				${live.canWrite() ? `${today ? '' : `<button class="btn btn--sm btn--coral" type="button" data-reach="${esc(x.id)}">${doodle('heart', 15)} ${L('اتواصلنا', 'Reached')}</button>`}
@@ -167,7 +170,7 @@ export default listPage({
 			if (!j.length) return;
 			const next = j[Math.floor(Math.random() * j.length)];
 			/* the slips shuffle in the name's place a moment, then the new one */
-			const nameEl = $('.pp-today__name'), names = items.map((x) => x.name);
+			const nameEl = $('.pp-today__name'), names = items.map((x) => nm(x));
 			if (nameEl && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
 				nameEl.classList.add('is-rolling');
 				for (let i = 0; i < 10; i++) { nameEl.textContent = names[Math.floor(Math.random() * names.length)]; await new Promise((r) => setTimeout(r, 60 + i * 8)); }
