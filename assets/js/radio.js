@@ -156,6 +156,15 @@ export function pause() {
 	tell();
 }
 
+/** Call inside a press (a click): lets the player make sound later on, even when the song is still being fetched and
+ *  decrypted after the press is over (phones, Safari above all, only allow sound started from a press). */
+export function unlock() {
+	try {
+		if (!song.src) song.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+		song.play()?.catch(() => {});
+	} catch { /* nothing to unlock */ }
+}
+
 export function resume() {
 	if (!item || playing) return;
 	if (mode === 'embed' || (mode === 'yt' && !ytFrame())) return play(item);

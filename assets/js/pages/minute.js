@@ -10,9 +10,9 @@ import * as radio from '../radio.js';
    memories, how long the minute really is, which song goes with it (or a random one), and Play.
    Each photo fills the whole width of the player: a blurred copy of it fills the frame behind, and the photo sits on
    top whole, so a tall photo has no black bars.
-   minute.html?play (the link on our NFC card) starts it straight away, over the whole screen: the photos begin at
-   once; a phone won't go truly full screen or start a song without a touch, so if those are held back, the first tap
-   anywhere does both. ✕ puts it back in the page. */
+   minute.html?play (the link on our NFC card) opens it over the whole screen, waiting on its first photo with a big
+   play button in the middle; pressing it starts the photos and the song together, truly full screen (a phone allows
+   sound and full screen only from a real press). ✕ puts it back in the page. */
 const STEP = 3200;
 const yr = (y) => num(+y).replace(/[٬,]/g, '');
 let bye = null;
@@ -132,41 +132,42 @@ export default {
 		show();
 		nowLine();
 
-		/* ?play: straight into the film, over the whole screen */
+		/* ?play: the film waits on its first photo over the whole screen, a big play button in the middle; pressing it
+		   starts the photos and the song together and goes truly full screen (a phone only allows sound and full screen
+		   from a real press, which a button is) */
 		if (qs('play') !== null) {
 			const close = document.createElement('button');
 			close.type = 'button';
 			close.className = 'mn-close';
 			close.setAttribute('aria-label', L('اقفل', 'Close'));
 			close.textContent = '✕';
-			const hint = document.createElement('button');
-			hint.type = 'button';
-			hint.className = 'mn-tap';
-			hint.hidden = true;
-			hint.innerHTML = `${doodle('music', 18)} ${Y('دوس عشان الأغنية والشاشة كلها', 'دوسي عشان الأغنية والشاشة كلها', 'Tap for the song and the full screen')}`;
-			stage.append(close, hint);
-			stage.classList.add('is-full');
+			const go1 = document.createElement('button');
+			go1.type = 'button';
+			go1.className = 'mn-go';
+			go1.innerHTML = `<span class="mn-go__ring" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M15 11 L30 20 L15 29 Z"/></svg></span><b>${Y('شغّل الحكاية', 'شغّلي الحكاية', 'Play our story')}</b>`;
+			stage.append(close, go1);
+			stage.classList.add('is-full', 'is-waiting');
 			document.documentElement.classList.add('mn-locked');
 			const unfull = () => {
-				stage.classList.remove('is-full');
+				stage.classList.remove('is-full', 'is-waiting');
 				document.documentElement.classList.remove('mn-locked');
-				close.remove(); hint.remove();
+				close.remove(); go1.remove();
 				if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 				history.replaceState(null, '', location.pathname);
 			};
 			close.onclick = (e) => { e.stopPropagation(); unfull(); };
-			const touched = () => {
-				hint.hidden = true;
-				if (!document.fullscreenElement) stage.requestFullscreen?.().catch(() => {});
-				if (songs.length && !radio.state().playing) songStart(true);
+			go1.onclick = (e) => {
+				e.stopPropagation();
+				radio.unlock();   // the sound is allowed now, in the press itself, before the song is fetched
+				stage.requestFullscreen?.().catch(() => {});
+				go1.remove();
+				stage.classList.remove('is-waiting');
+				go(0);
+				start(true);
 			};
-			stage.addEventListener('pointerdown', (e) => { if (e.target !== close) touched(); }, { once: true });
 			const p = bye; bye = () => { p(); document.documentElement.classList.remove('mn-locked'); };
 			go(0);
-			start(true);
-			stage.requestFullscreen?.().catch(() => {});
-			// the song or the full screen held back until a touch: say so
-			setTimeout(() => { if (stage.classList.contains('is-full') && ((songs.length && !radio.state().playing) || !document.fullscreenElement)) hint.hidden = false; }, 1200);
+			go1.focus({ preventScroll: true });
 		}
 	}
 };
