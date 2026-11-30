@@ -58,10 +58,11 @@
 .pnav a[aria-current='page'] { color: #fff; background: var(--blue); }
 .pnav a[aria-current='page'] .ic { color: #fff; background: rgba(255, 255, 255, .2); border-color: #fff; }
 /* search and settings, small, at the foot */
-.pn-app { display: flex; justify-content: center; gap: 10px; padding-top: 4px; }
-.pn-app a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; font-size: .9rem; font-weight: 800; color: var(--text); border: 1.5px dashed color-mix(in srgb, var(--ink) 60%, transparent); border-radius: 999px; }
-:root[dir='rtl'] .pn-app a { padding: 6px 8px 6px 14px; }
-.pn-app .ic { width: 26px; height: 26px; }
+/* the app's own pages under the chapters: three even tiles of the same height, the icon over the name */
+.pn-app { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-top: 4px; }
+.pn-app a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 0; padding: 10px 6px 9px; font-size: .84rem; font-weight: 800; line-height: 1.2; text-align: center; text-wrap: balance; color: var(--text); border: 1.5px dashed color-mix(in srgb, var(--ink) 60%, transparent); border-radius: 16px; }
+.pn-app a > :not(.ic) { max-width: 100%; }
+.pn-app .ic { width: 28px; height: 28px; }
 @media (prefers-reduced-motion: reduce) { .pn-ch[open] .pn-list { animation: none; } }
 
 .mnav { display: none; }
