@@ -1,6 +1,6 @@
 import { L, Y, T, esc, img, fmtDate, longDate, yearsAgo, related, qs, App, linksOut, $, $$, REDUCE, parseDate, daysBetween, num, age } from '../shell.js';
 import { where, fit } from '../tilemap.js';
-import { doodle } from '../doodles.js';
+import { doodle, doodleName } from '../doodles.js';
 import { farthestMap, drawFarthest } from './distances.js';
 import * as live from '../live.js';
 import { loadPicks, pickPhotos, markFavs } from '../picks.js';
@@ -22,6 +22,37 @@ const capOf = (x, n) => (n === 0 ? App.t(x.title) : x.when ? App.t(x.when) : Str
 /* where the first six sit in the fan: offsets in the photo's width, scale, rotation (the demo's own values) */
 const FAN = [{ tx: -0.6, ty: -0.3, s: 0.95, r: -20 }, { tx: 0.2, ty: -0.7, s: 1.1, r: 1 }, { tx: 0.5, ty: -0.5, s: 1.05, r: 15 }, { tx: -0.2, ty: -0.4, s: 1.1, r: -17 }, { tx: -0.15, ty: -0.4, s: 1, r: -5 }, { tx: 0.7, ty: -0.2, s: 0.95, r: 15 }];
 const EASE_OUT = 'cubic-bezier(0.2, 1, 0.3, 1)';
+
+/* ---- «من دفترنا يومها»: the journal pages written the day of the moment (or naming it in "moment"), each as the
+   journal's own sheet of lined paper — the date, the mood sticker, the title, the words with their Arabic, the photo
+   of the page itself — and a link to it in the journal. Filled in once the shared journal has loaded. */
+const SPLIT = /\n\n— بالعربي:\s*/;
+const MOOD_NAME = { love: ['حب', 'Love'], smitten: ['مغرمين', 'Smitten'], laugh: ['ضحك', 'Laughing'], teary: ['دموع', 'Teary'], calm: ['هدوء', 'Calm'], party: ['فرحة', 'Celebrating'], sleepy: ['نعسانين', 'Sleepy'], sick: ['تعبانين', 'Unwell'], angry: ['زعلانين', 'Upset'], rain: ['مطر', 'Rainy'] };
+async function journalOf(main, s, x) {
+	const box = $('#mo-journal', main);
+	if (!box || !x) return;
+	let items = [];
+	try { items = ((await live.load('journal')).items || []).filter((j) => j.moment === x.id || (fullDate(x.date) && j.date === x.date)); } catch { return; }
+	if (!items.length) return;
+	const name = (who) => T(who === 'him' ? s.him : s.her);
+	box.innerHTML = `<h2 class="sec__title mo-journal__h">${doodle('pen', 26)} ${L(items.length === 1 ? 'من دفترنا يومها' : `${num(items.length)} صفحات من دفترنا يومها`, items.length === 1 ? 'From our journal that day' : `${items.length} pages from our journal that day`)}</h2>
+		${items.map((j) => {
+			const [own, tr] = String(j.text || '').split(SPLIT);
+			return `<article class="jp-page jp-page--${j.by === 'him' ? 'him' : 'her'}${j.sketch ? ' has-snap' : ''}">
+				<div class="jp-paper">
+					<span class="jp-mood" title="${esc(L(...(MOOD_NAME[doodleName(j.mood)] || ['', ''])))}">${doodle(j.mood, 30)}</span>
+					<time class="jp-date" datetime="${esc(j.date || '')}">${longDate(j.date)}</time>
+					<h3 dir="auto">${esc(j.title || longDate(j.date))}</h3>
+					<div class="jp-text" dir="auto">${esc(own)}</div>
+					${tr ? `<div class="jp-tr" dir="rtl"><small>${L('بالعربي', 'In Arabic')}</small>${esc(tr)}</div>` : ''}
+					<footer class="jp-foot"><span>— ${name(j.by)}</span><a href="journal.html#${esc(j.id)}">${doodle('pen', 14)} ${L('في دفترنا', 'In our journal')}</a></footer>
+				</div>
+				${j.sketch ? `<figure class="jp-snap"><img class="zoom" data-sketch="${esc(j.sketch)}" alt="${esc(L('الصفحة نفسها', 'The page itself'))}"></figure>` : ''}
+			</article>`;
+		}).join('')}`;
+	box.hidden = false;
+	live.hydrateSketches(box);
+}
 
 const photosOf = (x) => [...new Map([x.photo, ...(x.photos || [])].filter(Boolean).map((p) => (typeof p === 'string' ? { photo: p } : p)).map((p) => [p.photo, p])).values()];
 
@@ -209,6 +240,7 @@ export default {
 				${linksOut(x)}
 				${story ? story.split(/\n{2,}/).map((p) => `<p class="prose reveal">${esc(p)}</p>`).join('') : ''}
 				${x.code?.text ? `<figure class="mo-code reveal">${x.code.caption ? `<figcaption>${T(x.code.caption)}</figcaption>` : ''}<pre dir="ltr" tabindex="0"><code>${esc(x.code.text)}</code></pre>${x.code.run ? `<button class="btn mo-code__run" type="button" id="mo-run">▶ ${Y('شغّل البرنامج', 'شغّلي البرنامج', 'Run the program')}</button><div id="mo-console"></div>` : ''}</figure>` : ''}
+				<section class="mo-journal" id="mo-journal" hidden></section>
 				${isFar(s, x) ? `<div class="moment-far">${farthestMap(s)}</div>` : ''}
 				${(() => {
 					// a trip on «رحلاتنا» this day is part of: its road on the map
@@ -229,6 +261,7 @@ export default {
 		const x = (s.timeline || []).find((m) => m.id === qs('id'));
 		if (isFar(s, x)) drawFarthest(main, s);
 		drawPlace(main);
+		journalOf(main, s, x);
 		/* our favourites of the day wear a heart; «نقّي صور اليوم ده» opens them in the photo sorter */
 		const wall = $('#mo-wall', main);
 		if (wall) {

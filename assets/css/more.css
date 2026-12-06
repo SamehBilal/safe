@@ -2532,3 +2532,8 @@
 @keyframes mn-ring { 0% { box-shadow: 0 0 0 0 rgba(232, 131, 111, .7), 0 10px 30px rgba(0, 0, 0, .4); } 70%, 100% { box-shadow: 0 0 0 28px rgba(232, 131, 111, 0), 0 10px 30px rgba(0, 0, 0, .4); } }
 @media (prefers-reduced-motion: reduce) { .mn-go__ring { animation: none; } }
 :root.mn-locked, :root.mn-locked body { overflow: hidden; }
+
+/* «من دفترنا يومها» on a moment: the journal's own pages of that day, under the photos */
+.mo-journal { display: grid; gap: 26px; margin: 34px 0 30px; }
+.mo-journal[hidden] { display: none; }
+.mo-journal__h { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; }
