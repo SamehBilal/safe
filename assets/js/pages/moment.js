@@ -1,4 +1,4 @@
-import { L, Y, T, esc, img, fmtDate, longDate, yearsAgo, related, qs, App, linksOut, $, $$, REDUCE, parseDate, daysBetween, num, age } from '../shell.js';
+import { L, Y, T, esc, img, fmtDate, longDate, yearsAgo, related, qs, App, linksOut, $, $$, REDUCE, parseDate, daysBetween, num, age, icon } from '../shell.js';
 import { where, fit } from '../tilemap.js';
 import { doodle, doodleName } from '../doodles.js';
 import { farthestMap, drawFarthest } from './distances.js';
@@ -52,6 +52,31 @@ async function journalOf(main, s, x) {
 		}).join('')}`;
 	box.hidden = false;
 	live.hydrateSketches(box);
+}
+
+/* ---- «ويومها كمان»: everything else on our site from the same day — a first of ours or the kids', a gift, a ticket,
+   a post, a note, a trip on the map, a place, a chapter — each a card that opens it where it lives. What the page
+   already shows (the place card, the chapter, the trip, the journal) isn't repeated. */
+async function moreOf(main, s, x) {
+	const box = $('#mo-more', main);
+	if (!box || !x || !fullDate(x.date)) return;
+	let hits = [];
+	try { hits = await (await import('./search.js')).sameDay(s, x.date); } catch { /* the index isn't there: nothing to add */ }
+	const shown = new Set(placesOf(s, x).map((q) => App.t(q.title)));
+	const chapter = x.chapter && (s.chapters || []).find((c) => c.id === x.chapter);
+	if (chapter) shown.add(App.t(chapter.title));
+	hits = hits.filter((h) => h.page !== 'journal' && !shown.has(h.title));
+	// trips on the map that began that day, other than the one already linked
+	const linked = (s.journeys || []).find((t) => t.moment === x.id || t.stops.some((st) => (st.photos || []).includes(x.photo)));
+	const trips = (s.journeys || []).filter((t) => t !== linked && (t.moment === x.id || t.date === x.date))
+		.map((t) => ({ title: App.t(t.title), href: 'journey.html?id=' + encodeURIComponent(t.id), group: L('رحلاتنا', 'Our trips'), ic: 'route' }));
+	const all = [...trips, ...hits];
+	if (!all.length) return;
+	box.innerHTML = '<h2 class="sec__title mo-more__h">' + doodle('sparkle', 26) + ' ' + L('ويومها كمان', 'Also from that day') + '</h2>'
+		+ '<div class="mo-more__grid">' + all.map((h, i) => '<a class="mo-more__a" style="--i:' + i + '" href="' + esc(h.href) + '">'
+			+ '<span class="mo-more__ic">' + icon(h.ic, 22) + '</span><span><small>' + esc(h.group) + '</small><b dir="auto">' + esc(h.title) + '</b></span>'
+			+ '<span class="mo-more__go" aria-hidden="true">' + App.arrow + '</span></a>').join('') + '</div>';
+	box.hidden = false;
 }
 
 const photosOf = (x) => [...new Map([x.photo, ...(x.photos || [])].filter(Boolean).map((p) => (typeof p === 'string' ? { photo: p } : p)).map((p) => [p.photo, p])).values()];
@@ -241,6 +266,7 @@ export default {
 				${story ? story.split(/\n{2,}/).map((p) => `<p class="prose reveal">${esc(p)}</p>`).join('') : ''}
 				${x.code?.text ? `<figure class="mo-code reveal">${x.code.caption ? `<figcaption>${T(x.code.caption)}</figcaption>` : ''}<pre dir="ltr" tabindex="0"><code>${esc(x.code.text)}</code></pre>${x.code.run ? `<button class="btn mo-code__run" type="button" id="mo-run">▶ ${Y('شغّل البرنامج', 'شغّلي البرنامج', 'Run the program')}</button><div id="mo-console"></div>` : ''}</figure>` : ''}
 				<section class="mo-journal" id="mo-journal" hidden></section>
+				<section class="mo-more" id="mo-more" hidden></section>
 				${isFar(s, x) ? `<div class="moment-far">${farthestMap(s)}</div>` : ''}
 				${(() => {
 					// a trip on «رحلاتنا» this day is part of: its road on the map
@@ -262,6 +288,7 @@ export default {
 		if (isFar(s, x)) drawFarthest(main, s);
 		drawPlace(main);
 		journalOf(main, s, x);
+		moreOf(main, s, x);
 		/* our favourites of the day wear a heart; «نقّي صور اليوم ده» opens them in the photo sorter */
 		const wall = $('#mo-wall', main);
 		if (wall) {

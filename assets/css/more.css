@@ -2537,3 +2537,16 @@
 .mo-journal { display: grid; gap: 26px; margin: 34px 0 30px; }
 .mo-journal[hidden] { display: none; }
 .mo-journal__h { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; }
+
+/* «ويومها كمان» on a moment: the rest of the site from the same day, as small cards that open each where it lives */
+.mo-more { margin: 30px 0 26px; }
+.mo-more[hidden] { display: none; }
+.mo-more__h { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+.mo-more__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; }
+.mo-more__a { display: flex; align-items: center; gap: 12px; padding: 12px 14px; color: inherit; text-decoration: none; background: var(--card, #fff); border: 1.5px solid color-mix(in srgb, currentColor 75%, transparent); border-radius: 14px; box-shadow: 4px 4px 0 0 color-mix(in srgb, var(--coral, #f07167) 35%, transparent); transition: translate .2s, box-shadow .2s; }
+.mo-more__a:hover, .mo-more__a:focus-visible { translate: 0 -3px; box-shadow: 4px 7px 0 0 color-mix(in srgb, var(--coral, #f07167) 45%, transparent); }
+.mo-more__a > span:nth-child(2) { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.mo-more__a small { font-size: .78rem; font-weight: 700; color: var(--coral, #d9534f); }
+.mo-more__a b { font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.mo-more__ic { display: grid; place-items: center; flex: none; width: 40px; height: 40px; color: var(--coral, #d9534f); background: color-mix(in srgb, var(--coral, #f07167) 14%, transparent); border-radius: 12px; }
+.mo-more__go { flex: none; opacity: .5; }

@@ -206,6 +206,17 @@ export function quick(q, n = 5) {
 	const hits = dq ? index.filter((r) => r.date && dq.test(r.date) && words.every((w) => r.hay.includes(w))).sort((a, b) => String(a.date).localeCompare(String(b.date))) : search(query);
 	return hits.slice(0, n).map((r) => ({ title: r.title.length > 60 ? r.title.slice(0, 58) + '…' : r.title, href: r.page === 'pages' ? r.href : hrefWith(r.href, r.title), page: r.page, date: r.date, group: groupName(r.page), ic: r.page === 'pages' ? r.ic : groupIcon(r.page) }));
 }
+/* For a moment's page: everything else on the site dated that very day (a first, a gift, a ticket, a post, a note,
+   a place, a chapter…), as { title, href, page, group, ic }, the moments themselves and the site's pages left out. */
+export async function sameDay(s, iso) {
+	await ensureIndex(s);
+	const day = String(iso || '').slice(0, 10);
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return [];
+	const seen = new Set();
+	return index.filter((r) => r.page !== 'pages' && r.page !== 'story' && String(r.date).slice(0, 10) === day)
+		.filter((r) => { const k = `${r.page}|${fold(r.title)}`; if (seen.has(k)) return false; seen.add(k); return true; })
+		.map((r) => ({ title: r.title.length > 90 ? r.title.slice(0, 88) + '…' : r.title, href: hrefWith(r.href, r.title), page: r.page, group: groupName(r.page), ic: groupIcon(r.page) }));
+}
 export const recentSearches = () => recent();
 export const rememberSearch = (q) => remember(q);
 
