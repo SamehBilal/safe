@@ -18,6 +18,27 @@ const serial = (id) => String([...String(id)].reduce((h, c) => (h * 31 + c.charC
 const TINT = { cinema: '#d9534f', train: '#0e6990', bus: '#e39b2d', cafe: '#8a5a2b', food: '#5a9e6f', entry: '#8e5bd1', event: '#f06292', gift: '#c2185b', other: '#37353f' };
 const tint = (x) => TINT[x.type] || TINT.other;
 
+/* one ticket as a stub: torn notches, the perforated side with its date, price and number — on this page, and on the
+   moment of the day it was from */
+export function stub(x, photo = '', extra = '') {
+	const [, ic, ar, en] = kindOf(x.type);
+	return `<article class="lp-card tk-card" id="tk-${esc(x.id)}" style="--t:${tint(x)}">
+		<div class="tk-main">
+			<p class="tk-k">${doodle(ic, 18)} ${esc(L(ar, en))}</p>
+			<h3 dir="auto">${esc(x.what)}</h3>
+			${x.where ? `<p class="tk-where" dir="auto">${doodle('pin', 16)} ${esc(x.where)}</p>` : ''}
+			${photo}
+			${x.note ? `<p dir="auto">${esc(x.note)}</p>` : ''}
+			${extra}
+		</div>
+		<div class="tk-side">
+			<small>${L('التاريخ', 'Date')}</small><b>${x.date ? esc(fmtDate(x.date)) : '—'}</b>
+			${x.price ? `<small>${L('السعر', 'Price')}</small><b dir="auto">${esc(x.price)}</b>` : ''}
+			<span class="tk-no">№ ${serial(x.id)}</span>
+		</div>
+	</article>`;
+}
+
 export default listPage({
 	id: 'tickets', kind: 'tickets', icon: 'scroll',
 	title: ['تذاكر وفواتير', 'Tickets & receipts'], sub: ['كشكول ذكرياتنا: كل تذكرة وفاتورة احتفظنا بيها، وكانت فين وإمتى', 'Our scrapbook: every ticket and receipt we kept, and where and when'],
@@ -61,21 +82,7 @@ export default listPage({
 	painted: (root) => {
 		for (const c of $$('#lp-chips [data-v]', root)) if (c.dataset.v && !c.querySelector('svg')) c.insertAdjacentHTML('afterbegin', doodle(kindOf(c.dataset.v)[1], 16) + ' ');
 	},
-	card: (x, c) => { const [, ic, ar, en] = kindOf(x.type); return `<article class="lp-card tk-card" id="tk-${esc(x.id)}" style="--t:${tint(x)}">
-		<div class="tk-main">
-			<p class="tk-k">${doodle(ic, 18)} ${esc(L(ar, en))}</p>
-			<h3 dir="auto">${esc(x.what)}</h3>
-			${x.where ? `<p class="tk-where" dir="auto">${doodle('pin', 16)} ${esc(x.where)}</p>` : ''}
-			${c.photo(x)}
-			${x.note ? `<p dir="auto">${esc(x.note)}</p>` : ''}
-			${c.del(x)}
-		</div>
-		<div class="tk-side">
-			<small>${L('التاريخ', 'Date')}</small><b>${x.date ? esc(fmtDate(x.date)) : '—'}</b>
-			${x.price ? `<small>${L('السعر', 'Price')}</small><b dir="auto">${esc(x.price)}</b>` : ''}
-			<span class="tk-no">№ ${serial(x.id)}</span>
-		</div>
-	</article>`; },
+	card: (x, c) => stub(x, c.photo(x), c.del(x)),
 	empty: ['أول تذكرة تتلزّق هنا ♥', 'The first ticket goes here ♥'],
 	related: ['gallery', 'onthisday', 'story']
 });

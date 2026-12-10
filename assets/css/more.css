@@ -2538,7 +2538,14 @@
 .mo-journal[hidden] { display: none; }
 .mo-journal__h { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; }
 
-/* «ويومها كمان» on a moment: the rest of the site from the same day, as small cards that open each where it lives */
+/* «تذكرتنا يومها» on a moment: the scrapbook's own ticket stubs from that day */
+.mo-tickets { display: grid; gap: 16px; margin: 30px 0 26px; }
+.mo-tickets[hidden] { display: none; }
+.mo-tickets__h { display: flex; align-items: center; gap: 10px; margin: 0; }
+.mo-tickets__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 18px; }
+.mo-tickets__go { display: inline-flex; align-items: center; gap: 5px; justify-self: start; font-size: .85rem; font-weight: 700; color: var(--t); }
+
+/* «ويومها كمان» on a moment:the rest of the site from the same day, as small cards that open each where it lives */
 .mo-more { margin: 30px 0 26px; }
 .mo-more[hidden] { display: none; }
 .mo-more__h { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
