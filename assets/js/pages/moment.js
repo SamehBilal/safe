@@ -72,6 +72,24 @@ async function ticketsOf(main, s, x) {
 	live.hydrateSketches(box);
 }
 
+/* ---- «هدايا يومها»: the gifts given that day (or naming the moment in "moment"), hanging from a ribbon tied in a bow
+   across the page — each the gifts page's own tag on its string, swaying a little — with a link to it there. */
+async function giftsOf(main, s, x) {
+	const box = $('#mo-gifts', main);
+	if (!box || !x) return;
+	let items = [];
+	try { items = ((await live.load('gifts')).items || []).filter((g) => g.moment === x.id || (fullDate(x.date) && g.date === x.date)); } catch { return; }
+	if (!items.length) return;
+	const { giftTag } = await import('./gifts.js');
+	const bow = `<svg class="mo-gifts__bow" viewBox="0 0 120 64" aria-hidden="true"><path d="M60 30C44 8 14 2 10 18s22 28 50 14Z" /><path d="M60 30C76 8 106 2 110 18S88 46 60 32Z" /><path d="M56 34 40 62h12l8-14 8 14h12L64 34Z" /><rect x="52" y="22" width="16" height="16" rx="5" /></svg>`;
+	box.innerHTML = `<h2 class="sec__title mo-gifts__h">${doodle('gift', 26)} ${L(items.length === 1 ? 'هديتها يومها' : `${num(items.length)} هدايا يومها`, items.length === 1 ? 'The gift that day' : `${items.length} gifts that day`)}</h2>
+		<div class="mo-gifts__ribbon">${bow}</div>
+		<div class="mo-gifts__list">${items.map((g, i) => `<div class="mo-gifts__hang" style="--i:${i}">${giftTag(g, i,
+			`<a class="mo-gifts__go" href="gifts.html#find=${encodeURIComponent(String(g.what || '').slice(0, 60))}">${doodle('gift', 14)} ${L('في هدايانا', 'In our gifts')}</a>`)}</div>`).join('')}</div>`;
+	box.hidden = false;
+	live.hydrateSketches(box);
+}
+
 /* ---- «ويومها كمان»: everything else on our site from the same day — a first of ours or the kids', a gift, a ticket,
    a post, a note, a trip on the map, a place, a chapter — each a card that opens it where it lives. What the page
    already shows (the place card, the chapter, the trip, the journal) isn't repeated. */
@@ -83,7 +101,7 @@ async function moreOf(main, s, x) {
 	const shown = new Set(placesOf(s, x).map((q) => App.t(q.title)));
 	const chapter = x.chapter && (s.chapters || []).find((c) => c.id === x.chapter);
 	if (chapter) shown.add(App.t(chapter.title));
-	hits = hits.filter((h) => h.page !== 'journal' && h.page !== 'tickets' && !shown.has(h.title));
+	hits = hits.filter((h) => h.page !== 'journal' && h.page !== 'tickets' && h.page !== 'gifts' && !shown.has(h.title));
 	// trips on the map that began that day, other than the one already linked
 	const linked = (s.journeys || []).find((t) => t.moment === x.id || t.stops.some((st) => (st.photos || []).includes(x.photo)));
 	const trips = (s.journeys || []).filter((t) => t !== linked && (t.moment === x.id || t.date === x.date))
@@ -284,6 +302,7 @@ export default {
 				${story ? story.split(/\n{2,}/).map((p) => `<p class="prose reveal">${esc(p)}</p>`).join('') : ''}
 				${x.code?.text ? `<figure class="mo-code reveal">${x.code.caption ? `<figcaption>${T(x.code.caption)}</figcaption>` : ''}<pre dir="ltr" tabindex="0"><code>${esc(x.code.text)}</code></pre>${x.code.run ? `<button class="btn mo-code__run" type="button" id="mo-run">▶ ${Y('شغّل البرنامج', 'شغّلي البرنامج', 'Run the program')}</button><div id="mo-console"></div>` : ''}</figure>` : ''}
 				<section class="mo-journal" id="mo-journal" hidden></section>
+				<section class="mo-gifts" id="mo-gifts" hidden></section>
 				<section class="mo-tickets" id="mo-tickets" hidden></section>
 				<section class="mo-more" id="mo-more" hidden></section>
 				${isFar(s, x) ? `<div class="moment-far">${farthestMap(s)}</div>` : ''}
@@ -307,6 +326,7 @@ export default {
 		if (isFar(s, x)) drawFarthest(main, s);
 		drawPlace(main);
 		journalOf(main, s, x);
+		giftsOf(main, s, x);
 		ticketsOf(main, s, x);
 		moreOf(main, s, x);
 		/* our favourites of the day wear a heart; «نقّي صور اليوم ده» opens them in the photo sorter */

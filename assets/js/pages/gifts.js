@@ -14,6 +14,21 @@ const OCCS = [['birthday', 'عيد ميلاد', 'Birthday', 'cake'], ['anniversa
 const occOf = (id) => OCCS.find((o) => o[0] === id) || OCCS[5];
 const TAGS = ['#f9a3a8', '#ffd66b', '#b9e08a', '#8fd1ef', '#d6b4f0'];
 
+/* one gift as a tag on its string: the photo (or its occasion's drawing), what, from whom to whom, the occasion and
+   date, the note — on this page, and on the moment of the day it was given */
+export function giftTag(g, i = 0, extra = '') {
+	const o = occOf(g.occ);
+	return `<article class="gf-card reveal is-in" style="--c:${TAGS[i % TAGS.length]};--r:${[-2.5, 1.5, -1, 2.2][i % 4]}deg">
+		<span class="gf-card__hole" aria-hidden="true"></span>
+		${g.photo ? `<img class="zoom" data-sketch="${esc(g.photo)}" alt="${esc(g.what)}" loading="lazy">` : `<span class="gf-card__ic" aria-hidden="true">${doodle(o[3], 30)}</span>`}
+		<h3 dir="auto">${esc(g.what)}</h3>
+		<p class="gf-card__who">${g.from ? `${esc(g.from)} ← ` : ''}<b>${esc(g.to || '')}</b></p>
+		<p class="gf-card__occ">${esc(L(o[1], o[2]))}${g.date ? ` · ${esc(longDate(g.date))}` : ''}</p>
+		${g.note ? `<p class="gf-card__note" dir="auto">${esc(g.note)}</p>` : ''}
+		${extra}
+	</article>`;
+}
+
 export default {
 	title: { ar: 'هدايانا', en: 'Our gifts' },
 	render(s) {
@@ -97,18 +112,7 @@ export default {
 			sel.innerHTML = `<option value="">${L('لكل الناس', 'For everyone')}</option>` + [...new Set(gifts.map((g) => g.to).filter(Boolean))].map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
 			sel.value = keep;
 			const shown = gifts.filter((g) => (!occ || g.occ === occ) && (!to || g.to === to));
-			$('#gf-list', main).innerHTML = shown.map((g, i) => {
-				const o = occOf(g.occ);
-				return `<article class="gf-card reveal is-in" style="--c:${TAGS[i % TAGS.length]};--r:${[-2.5, 1.5, -1, 2.2][i % 4]}deg">
-					<span class="gf-card__hole" aria-hidden="true"></span>
-					${g.photo ? `<img data-sketch="${esc(g.photo)}" alt="" loading="lazy">` : `<span class="gf-card__ic" aria-hidden="true">${doodle(o[3], 30)}</span>`}
-					<h3 dir="auto">${esc(g.what)}</h3>
-					<p class="gf-card__who">${g.from ? `${esc(g.from)} ← ` : ''}<b>${esc(g.to || '')}</b></p>
-					<p class="gf-card__occ">${esc(L(o[1], o[2]))}${g.date ? ` · ${esc(longDate(g.date))}` : ''}</p>
-					${g.note ? `<p class="gf-card__note" dir="auto">${esc(g.note)}</p>` : ''}
-					${mine(g) ? `<button class="link link--danger" type="button" data-del="${esc(g.id)}">${L('مسح', 'Delete')}</button>` : ''}
-				</article>`;
-			}).join('') || `<p class="empty">${gifts.length ? L('مفيش هدايا بالشكل ده', 'No gifts like that') : L('أول هدية هتتعلق هنا ♥', 'The first gift will hang here ♥')}</p>`;
+			$('#gf-list', main).innerHTML = shown.map((g, i) => giftTag(g, i, mine(g) ? `<button class="link link--danger" type="button" data-del="${esc(g.id)}">${L('مسح', 'Delete')}</button>` : '')).join('') || `<p class="empty">${gifts.length ? L('مفيش هدايا بالشكل ده', 'No gifts like that') : L('أول هدية هتتعلق هنا ♥', 'The first gift will hang here ♥')}</p>`;
 			live.hydrateSketches($('#gf-list', main));
 			// the old shared ideas (from before the secret ones) show among the ideas below
 			sharedIdeas = ideas;

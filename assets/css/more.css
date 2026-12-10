@@ -2538,6 +2538,24 @@
 .mo-journal[hidden] { display: none; }
 .mo-journal__h { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; }
 
+/* «هدايا يومها» on a moment: a ribbon tied in a bow across the page, and the day's gifts hanging from it as the gifts
+   page's own tags, each on its string, swaying a little */
+.mo-gifts { display: grid; margin: 34px 0 26px; --rib: var(--coral, #f07167); }
+.mo-gifts[hidden] { display: none; }
+.mo-gifts__h { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+.mo-gifts__ribbon { position: relative; height: 14px; margin: 0 -6px; border: 1.5px solid var(--ink, #37353f); border-radius: 8px; background: repeating-linear-gradient(90deg, var(--rib) 0 14px, color-mix(in srgb, var(--rib) 78%, #fff) 14px 18px); box-shadow: 0 3px 0 0 color-mix(in srgb, var(--ink, #37353f) 18%, transparent); z-index: 1; }
+.mo-gifts__bow { position: absolute; top: 50%; left: 50%; width: 92px; translate: -50% -42%; overflow: visible; }
+.mo-gifts__bow path, .mo-gifts__bow rect { fill: var(--rib); stroke: var(--ink, #37353f); stroke-width: 2.5; stroke-linejoin: round; }
+.mo-gifts__bow rect { fill: color-mix(in srgb, var(--rib) 80%, #000); }
+.mo-gifts__list { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; }
+.mo-gifts__hang { position: relative; flex: 0 1 280px; padding-top: 34px; transform-origin: 50% 0; animation: mo-sway 5.5s ease-in-out calc(var(--i) * -1.7s) infinite alternate; }
+.mo-gifts__hang::before { content: ''; position: absolute; top: 0; left: 50%; width: 1.5px; height: 30px; background: var(--ink, #37353f); }
+.mo-gifts__hang .gf-card { rotate: 0deg; }
+.mo-gifts__hang .gf-card__hole::before { display: none; }
+.mo-gifts__go { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; font-size: .82rem; font-weight: 700; color: var(--coral-deep, #c8423b); }
+@keyframes mo-sway { from { rotate: -2.2deg; } to { rotate: 2.2deg; } }
+@media (prefers-reduced-motion: reduce) { .mo-gifts__hang { animation: none; } }
+
 /* «تذكرتنا يومها» on a moment: the scrapbook's own ticket stubs from that day */
 .mo-tickets { display: grid; gap: 16px; margin: 30px 0 26px; }
 .mo-tickets[hidden] { display: none; }
