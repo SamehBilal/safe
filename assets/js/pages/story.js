@@ -23,6 +23,17 @@ function line(list, s) {
 	}).join('');
 }
 import { doodle } from '../doodles.js';
+
+/* A moment with no photo gets a drawn cover in the same polaroid frame: its own colours and paper pattern (picked from
+   its id, so it never changes), the drawing of its icon in a circle in the middle, and its year — square, like the photos beside the other moments. */
+const PAL = [['#f9a3a8', '#d9534f'], ['#ffd66b', '#e39b2d'], ['#b9e08a', '#26706b'], ['#8fd1ef', '#0e6990'], ['#d6b4f0', '#6d4bb3'], ['#f6c1d9', '#c2185b'], ['#ffcf9e', '#8a5a2b'], ['#a8e6cf', '#1f7a5c']];
+const PATS = ['dots', 'hearts', 'lines', 'grid', 'stars'];
+function drawnCover(x) {
+	const h = [...String(x.id)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
+	const [a, b] = PAL[h % PAL.length];
+	return `<figure class="tl-cover tl-cover--${PATS[(h >>> 3) % PATS.length]}" aria-hidden="true"><span class="tl-cover__art" style="--a:${a};--b:${b};--t:${((h >>> 6) % 7) - 3}deg">
+		<span class="tl-cover__ic">${doodle(x.icon || 'heart', 34)}</span><small class="tl-cover__d">${yr(x.date.slice(0, 4))}</small></span></figure>`;
+}
 import * as live from '../live.js';
 
 export default {
@@ -72,7 +83,7 @@ export default {
 								</div>
 								<h3>${T(x.title)}</h3>
 								${x.text ? `<p>${T(x.text)}</p>` : ''}
-								${firstPhoto(x) ? `<figure data-media-box>${img(firstPhoto(x), App.t(x.title))}</figure>` : ''}
+								${firstPhoto(x) ? `<figure data-media-box>${img(firstPhoto(x), App.t(x.title))}</figure>` : x.journal ? '' : drawnCover(x)}
 								<span class="tl__more">${Y('اقرا أكتر', 'اقري أكتر', 'Read more')} ${App.arrow}</span>
 							</a>
 						</li>`;
