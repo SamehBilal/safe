@@ -2596,3 +2596,126 @@
 .mo-more__a b { font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .mo-more__ic { display: grid; place-items: center; flex: none; width: 40px; height: 40px; color: var(--coral, #d9534f); background: color-mix(in srgb, var(--coral, #f07167) 14%, transparent); border-radius: 12px; }
 .mo-more__go { flex: none; opacity: .5; }
+
+/* ---- The rest of a moment's day, each kind in its own look (moment.js, extrasOf) ---- */
+.mo-extras { display: grid; gap: 34px; margin: 34px 0 26px; }
+.mo-extras[hidden] { display: none; }
+.mo-x { display: grid; gap: 16px; }
+.mo-x__h { display: flex; align-items: center; gap: 10px; margin: 0; }
+.mo-x__row { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; }
+.mo-x :where(a) { color: inherit; text-decoration: none; }
+.mo-x img { display: block; }
+/* every card here is its own paper, light in dark mode too: its own ink, not the page's */
+.mo-first, .mo-kid, .mo-toy, .mo-pola, .mo-post, .mo-wa { color: #2b2b33; --muted: #6f6a74; }
+
+/* «أول مرة لينا»: a rosette medal over each first */
+.mo-first { position: relative; display: grid; justify-items: center; gap: 6px; flex: 0 1 260px; padding: 64px 18px 18px; margin-top: 44px; text-align: center; background: #fffaf0; border: 1.5px solid var(--ink, #37353f); border-radius: 16px; box-shadow: calc(var(--bujo-x, 1) * 4px) 4px 0 0 #e8b931; transition: translate .2s; }
+.mo-first:hover { translate: 0 -3px; }
+.mo-first__medal { position: absolute; top: -44px; left: 50%; translate: -50% 0; width: 96px; height: 120px; }
+.mo-first__medal i { position: absolute; top: 70px; width: 26px; height: 48px; background: #d9534f; border: 1.5px solid var(--ink, #37353f); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+.mo-first__medal i:first-of-type { left: 18px; rotate: 14deg; }
+.mo-first__medal i:last-of-type { right: 18px; rotate: -14deg; background: #0e6990; }
+.mo-first__rose { position: absolute; inset: 0 0 auto; z-index: 1; display: grid; place-content: center; width: 96px; height: 96px; color: #5b3d00; background: radial-gradient(circle, #ffe27a 0 52%, #e8b931 53% 58%, #ffe27a 59%); border-radius: 50%; mask: radial-gradient(circle at 50% 50%, #000 66%, transparent 67%), repeating-conic-gradient(#000 0 10deg, transparent 10deg 20deg); mask-composite: add; box-shadow: 0 0 0 1.5px var(--ink, #37353f); }
+.mo-first__rose b { font: 400 1.6rem/1 var(--f-label); }
+.mo-first__rose small { font-size: .7rem; font-weight: 800; letter-spacing: .1em; }
+.mo-first__what { font: 600 1.5rem/1.2 var(--f-hand); }
+:lang(ar) .mo-first__what { font: 800 1.1rem/1.4 var(--f-body); }
+.mo-first__where { display: flex; align-items: center; gap: 4px; font-size: .8rem; color: var(--muted); }
+.mo-first__pic { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; border: 1.5px solid var(--ink, #37353f); }
+.mo-first__note { font-size: .85rem; }
+
+/* the boys' firsts: a page of their baby book — dotted pastel paper, a photo taped in, the name stamped */
+.mo-kid { position: relative; display: grid; justify-items: center; gap: 6px; flex: 0 1 250px; padding: 22px 18px 20px; text-align: center; background: radial-gradient(circle, color-mix(in srgb, #8fd1ef 45%, transparent) 1.5px, transparent 2px) 0 0 / 16px 16px, #f3fbff; border: 2px dashed #8fd1ef; border-radius: 22px; rotate: calc((var(--i) - .5) * 1.5deg); }
+.mo-kid__stamp { padding: 2px 14px; font: 400 1.1rem var(--f-label); letter-spacing: .1em; color: #0e6990; border: 2px solid #0e6990; border-radius: 999px; rotate: -4deg; }
+.mo-kid__frame { position: relative; padding: 8px; background: #fff; border-radius: 50% 50% 16px 16px; box-shadow: 0 4px 12px rgba(14, 105, 144, .18); }
+.mo-kid__frame::before { content: ''; position: absolute; top: -8px; left: 50%; width: 60px; height: 18px; translate: -50% 0; background: color-mix(in srgb, #ffd66b 75%, transparent); rotate: -3deg; }
+.mo-kid__frame img { width: 180px; aspect-ratio: 1; object-fit: cover; border-radius: 50% 50% 12px 12px; }
+.mo-kid b { font: 800 1.15rem var(--f-body); color: #0e6990; }
+.mo-kid time { font-size: .78rem; color: var(--muted); }
+.mo-kid__note { font: 600 1.05rem/1.35 var(--f-hand); }
+:lang(ar) .mo-kid__note { font: 600 .86rem/1.5 var(--f-body); }
+
+/* posts: the post itself — a Facebook card, or a WhatsApp bubble on its wallpaper */
+.mo-fb { display: grid; gap: 10px; flex: 0 1 360px; padding: 14px 16px 10px; color: #1c1e21; background: #fff; border: 1px solid #dadde1; border-radius: 10px; box-shadow: 0 1px 2px rgba(0, 0, 0, .12), 0 6px 18px rgba(24, 119, 242, .08); }
+.mo-fb__head { display: flex; align-items: center; gap: 10px; }
+.mo-fb__head > span:last-child { display: grid; }
+.mo-fb__head b { font-size: .95rem; }
+.mo-fb__head small { font-size: .75rem; color: #65676b; }
+.mo-fb__av { display: grid; place-items: center; width: 40px; height: 40px; font-weight: 800; color: #fff; background: #1877f2; border-radius: 50%; }
+.mo-fb__text { font-size: .95rem; line-height: 1.5; white-space: pre-line; }
+.mo-fb__img { width: calc(100% + 32px); margin: 0 -16px; max-height: 320px; object-fit: cover; }
+.mo-fb__bar { display: flex; justify-content: space-around; padding-top: 8px; font-size: .82rem; font-weight: 700; color: #65676b; border-top: 1px solid #e4e6eb; }
+.mo-fb__bar span { display: inline-flex; align-items: center; gap: 5px; }
+.mo-wa { display: grid; flex: 0 1 340px; overflow: hidden; background: #efeae2 radial-gradient(circle, rgba(0, 0, 0, .05) 1px, transparent 1.5px) 0 0 / 14px 14px; border: 1px solid #d1d7db; border-radius: 14px; }
+.mo-wa__bar { padding: 10px 14px; font-weight: 800; color: #fff; background: #008069; }
+.mo-wa__bar small { font-weight: 600; opacity: .8; margin-inline-start: 6px; }
+.mo-wa__bubble { position: relative; display: grid; gap: 4px; max-width: 85%; margin: 14px; padding: 8px 10px 6px; font-size: .92rem; line-height: 1.45; background: #fff; border-radius: 10px; box-shadow: 0 1px .5px rgba(11, 20, 26, .13); }
+.mo-wa__bubble--him { justify-self: end; background: #d9fdd3; }
+.mo-wa__bubble img { width: 100%; border-radius: 8px; }
+.mo-wa__bubble small { justify-self: end; font-size: .7rem; color: #667781; }
+
+/* notes: sticky notes on a strip of tape, his yellow and hers pink */
+.mo-x__row--notes { gap: 26px; }
+.mo-sticky { position: relative; display: grid; align-content: space-between; gap: 10px; flex: 0 1 220px; min-height: 180px; padding: 30px 18px 16px; background: linear-gradient(170deg, #fff7a8, #ffe86b); box-shadow: 0 10px 18px -8px rgba(0, 0, 0, .35); rotate: calc((var(--i) * 2 - 1) * 2.4deg); transition: rotate .25s; }
+.mo-sticky--her { background: linear-gradient(170deg, #ffd6e3, #f9a3c0); }
+.mo-sticky:hover { rotate: 0deg; }
+.mo-sticky__tape { position: absolute; top: -10px; left: 50%; width: 90px; height: 24px; translate: -50% 0; background: rgba(255, 255, 255, .6); border: 1px solid rgba(0, 0, 0, .06); rotate: -2deg; }
+.mo-sticky__text { font: 600 1.35rem/1.3 var(--f-hand); color: #3b3020; }
+:lang(ar) .mo-sticky__text { font: 700 1.02rem/1.6 var(--f-body); }
+.mo-sticky small { justify-self: end; font: 600 1rem var(--f-hand); color: #6b5a3a; }
+
+/* a favourite toy: the toy's photo and the boy with it, under a toy-box label */
+.mo-toy { display: grid; flex: 0 1 380px; overflow: hidden; background: #fff; border: 2px solid var(--ink, #37353f); border-radius: 18px; box-shadow: calc(var(--bujo-x, 1) * 5px) 5px 0 0 #b9e08a; }
+.mo-toy__pics { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.mo-toy__pics img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.mo-toy__label { display: grid; gap: 4px; padding: 12px 16px 16px; text-align: center; background: repeating-linear-gradient(45deg, #fff7d6 0 12px, #fff 12px 24px); border-top: 2px solid var(--ink, #37353f); }
+.mo-toy__label small { font-size: .78rem; font-weight: 800; color: #26706b; }
+.mo-toy__label b { font: 400 1.4rem var(--f-label); letter-spacing: .04em; }
+.mo-toy__label span { font-size: .85rem; }
+
+/* captioned album photos: polaroids */
+.mo-pola { display: grid; gap: 10px; flex: 0 1 240px; padding: 10px 10px 16px; background: #fbf8f1; box-shadow: 0 6px 14px rgba(30, 20, 10, .2); rotate: calc((var(--i) * 2 - 1) * -2deg); }
+.mo-pola img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.mo-pola span { font: 600 1.3rem/1.2 var(--f-hand); text-align: center; color: #2b2b33; }
+:lang(ar) .mo-pola span { font: 700 .95rem/1.5 var(--f-body); }
+
+/* a chapter of that day: a book standing on its cover, the spine at its side */
+.mo-book { display: flex; flex: 0 1 280px; filter: drop-shadow(6px 8px 0 color-mix(in srgb, var(--ink, #37353f) 18%, transparent)); transition: translate .2s; }
+.mo-book:hover { translate: 0 -4px; }
+.mo-book__spine { flex: 0 0 22px; background: linear-gradient(90deg, #7a1f3d, #b0305a 45%, #7a1f3d); border: 1.5px solid var(--ink, #37353f); border-radius: 6px 0 0 6px; }
+[dir='rtl'] .mo-book__spine { order: 2; border-radius: 0 6px 6px 0; }
+.mo-book__cover { position: relative; display: grid; align-content: end; gap: 4px; flex: 1; min-height: 340px; overflow: hidden; padding: 18px; color: #fff; background: #b0305a; border: 1.5px solid var(--ink, #37353f); border-inline-start: 0; border-radius: 0 10px 10px 0; }
+[dir='rtl'] .mo-book__cover { border-radius: 10px 0 0 10px; }
+.mo-book__cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mo-book__cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(60, 10, 30, .85)); }
+.mo-book__cover > :not(img) { position: relative; z-index: 1; }
+.mo-book__cover b { font: 400 2rem/1.2 var(--f-script); }
+.mo-book__cover small { font-size: .85rem; opacity: .92; }
+.mo-book__cover em { margin-top: 6px; font-style: normal; font-weight: 800; font-size: .85rem; color: #ffd66b; }
+
+/* a place of ours that day: a postcard — the photo on one half, the stamp, the postmark and the words on the other */
+.mo-post { display: grid; grid-template-columns: 1fr 1fr; flex: 0 1 520px; min-height: 220px; background: #fdfaf2; border: 1.5px solid var(--ink, #37353f); border-radius: 6px; box-shadow: 0 8px 18px -6px rgba(0, 0, 0, .3); }
+.mo-post__pic { width: 100%; height: 100%; object-fit: cover; border-radius: 5px 0 0 5px; }
+[dir='rtl'] .mo-post__pic { border-radius: 0 5px 5px 0; }
+.mo-post__side { position: relative; display: grid; align-content: end; gap: 4px; padding: 74px 16px 16px; border-inline-start: 1px dashed color-mix(in srgb, var(--ink, #37353f) 40%, transparent); background: repeating-linear-gradient(transparent 0 27px, color-mix(in srgb, var(--ink, #37353f) 12%, transparent) 27px 28px); }
+.mo-post__stamp { position: absolute; top: 12px; inset-inline-end: 12px; display: grid; width: 62px; height: 74px; padding: 6px; background: #fff; -webkit-mask: radial-gradient(circle 3.5px at 50% 50%, transparent 95%, #000) -5px -5px / 10px 10px, linear-gradient(#000 0 0) center / calc(100% - 9px) calc(100% - 9px) no-repeat; mask: radial-gradient(circle 3.5px at 50% 50%, transparent 95%, #000) -5px -5px / 10px 10px, linear-gradient(#000 0 0) center / calc(100% - 9px) calc(100% - 9px) no-repeat; rotate: 4deg; }
+.mo-post__stamp > span { display: grid; place-items: center; color: #fff; background: linear-gradient(160deg, #e9706b, #c63f3a); border: 1px solid rgba(0, 0, 0, .15); }
+.mo-post__mark { position: absolute; z-index: 1; top: 40px; inset-inline-end: 52px; display: grid; place-items: center; width: 66px; height: 66px; padding: 6px; font: 400 .7rem/1.1 var(--f-label); letter-spacing: .05em; text-align: center; color: color-mix(in srgb, #0e6990 75%, transparent); border: 2px solid currentColor; border-radius: 50%; rotate: -14deg; }
+.mo-post__side b { font: 600 1.4rem/1.2 var(--f-hand); }
+:lang(ar) .mo-post__side b { font: 800 1.05rem/1.4 var(--f-body); }
+.mo-post__side small { font-size: .78rem; color: var(--muted); }
+.mo-post__side span { font-size: .85rem; }
+@media (max-width: 560px) { .mo-post { grid-template-columns: 1fr; } .mo-post__pic { aspect-ratio: 4 / 3; border-radius: 5px 5px 0 0; } }
+
+/* a trip that began that day: a boarding pass with its tear-off stub */
+.mo-pass { display: grid; grid-template-columns: minmax(0, 1fr) 110px; flex: 0 1 520px; overflow: hidden; color: #12324a; background: #fff; border: 1.5px solid var(--ink, #37353f); border-radius: 14px; box-shadow: calc(var(--bujo-x, 1) * 4px) 4px 0 0 #8fd1ef; }
+.mo-pass__main { display: grid; gap: 6px; padding: 14px 18px; background: linear-gradient(90deg, #0e6990 0 8px, transparent 8px); }
+[dir='rtl'] .mo-pass__main { background: linear-gradient(270deg, #0e6990 0 8px, transparent 8px); }
+.mo-pass__main small { font-size: .7rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #0e6990; }
+.mo-pass__main b { font: 400 1.4rem/1.2 var(--f-label); letter-spacing: .04em; }
+:lang(ar) .mo-pass__main b { font: 800 1.1rem/1.4 var(--f-body); letter-spacing: 0; }
+.mo-pass__route { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.mo-pass__route i { color: #0e6990; }
+.mo-pass__stub { display: grid; align-content: center; justify-items: center; gap: 1px; padding: 12px 8px; text-align: center; background: #eaf6fc; border-inline-start: 2px dashed #8fd1ef; }
+.mo-pass__stub small { font-size: .66rem; color: var(--muted); }
+.mo-pass__stub b { font: 400 1rem var(--f-label); margin-bottom: 4px; }

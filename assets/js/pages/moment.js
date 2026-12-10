@@ -1,4 +1,4 @@
-import { L, Y, T, esc, img, fmtDate, longDate, yearsAgo, related, qs, App, linksOut, $, $$, REDUCE, parseDate, daysBetween, num, age, icon } from '../shell.js';
+import { L, Y, T, esc, img, fmtDate, longDate, yearsAgo, related, qs, App, linksOut, $, $$, REDUCE, parseDate, daysBetween, num, age, icon, hydrate } from '../shell.js';
 import { where, fit } from '../tilemap.js';
 import { doodle, doodleName } from '../doodles.js';
 import { farthestMap, drawFarthest } from './distances.js';
@@ -123,6 +123,91 @@ async function foodOf(main, s, x) {
 	live.hydrateSketches(box);
 }
 
+/* ---- Everything else from the day, each kind in its own look (the rest, if any, stays in «ويومها كمان»):
+   «أول مرة لينا» a rosette medal for each of our firsts · the boys' firsts as a page of their baby book · the posts as
+   the post itself (a Facebook card, or a WhatsApp bubble) · the notes we wrote that day as sticky notes on tape · a
+   favourite toy as a toy-box label · captioned album photos as polaroids · a chapter of that day as a book on its
+   cover · a place from that day as a postcard with its stamp and postmark · a trip on the map as a boarding pass. */
+const KIND_PAGES = new Set(['ourfirsts', 'firsts', 'posts', 'favorites', 'notes', 'chapters']);
+const findHref = (page, title) => `${page}.html#find=${encodeURIComponent(String(title || '').slice(0, 60))}`;
+const sameDayOr = (x) => (it) => [].concat(it.moment || []).includes(x.id) || (fullDate(x.date) && String(it.date || '').slice(0, 10) === x.date);
+const kidName = (s, id) => App.t((s.family?.members || []).find((m) => m.id === id)?.name) || id || '';
+const block = (cls, ic, ar, en, inner) => `<section class="mo-x mo-x--${cls}"><h2 class="sec__title mo-x__h">${doodle(ic, 26)} ${L(ar, en)}</h2>${inner}</section>`;
+async function extrasOf(main, s, x) {
+	const box = $('#mo-extras', main);
+	if (!box || !x) return;
+	const on = sameDayOr(x);
+	const list = async (k) => { try { return ((await live.load(k)).items || []).filter(on); } catch { return []; } };
+	const [ours, kids, posts, favs] = await Promise.all([list('ourfirsts'), list('firsts'), list('posts'), list('favorites')]);
+	const own = new Set(photosOf(x).map((p) => p.photo));
+	const notes = (s.notes || []).filter(on);
+	const polaroids = (s.gallery || []).filter((g) => on(g) && g.caption && !own.has(g.photo));
+	const chapters = (s.chapters || []).filter((c) => c.id !== x.chapter && on(c));
+	const shownPlaces = new Set(placesOf(s, x).map((q) => q.id));
+	const places = (s.places || []).filter((q) => on(q) && !shownPlaces.has(q.id));
+	const linked = (s.journeys || []).find((t) => t.moment === x.id || t.stops.some((st) => (st.photos || []).includes(x.photo)));
+	const trips = (s.journeys || []).filter((t) => t !== linked && (t.moment === x.id || t.date === x.date));
+	const out = [];
+	if (ours.length) out.push(block('first', 'star', ours.length === 1 ? 'أول مرة لينا' : `${num(ours.length)} مرات أول مرة لينا`, ours.length === 1 ? 'A first of ours' : `${ours.length} firsts of ours`,
+		`<div class="mo-x__row">${ours.map((f, i) => `<a class="mo-first" style="--i:${i}" href="${esc(findHref('ourfirsts', f.what))}">
+			<span class="mo-first__medal" aria-hidden="true"><span class="mo-first__rose"><b>${L('أول', '1st')}</b><small>${L('مرة', 'time')}</small></span><i></i><i></i></span>
+			<b class="mo-first__what" dir="auto">${esc(f.what)}</b>
+			${f.where ? `<span class="mo-first__where" dir="auto">${doodle('pin', 14)} ${esc(f.where)}</span>` : ''}
+			${f.photo ? `<img class="mo-first__pic" data-sketch="${esc(f.photo)}" alt="">` : ''}
+			${f.note ? `<span class="mo-first__note" dir="auto">${esc(f.note)}</span>` : ''}
+		</a>`).join('')}</div>`));
+	if (kids.length) out.push(block('kid', 'star', 'من كتاب الولاد', 'From the boys’ baby book',
+		`<div class="mo-x__row">${kids.map((f, i) => `<a class="mo-kid" style="--i:${i}" href="${esc(findHref('firsts', f.what))}">
+			<span class="mo-kid__stamp">${esc(kidName(s, f.kid))}</span>
+			${f.photo ? `<span class="mo-kid__frame"><img data-sketch="${esc(f.photo)}" alt=""></span>` : ''}
+			<b dir="auto">${esc(f.what)}</b>
+			<time>${esc(longDate(f.date))}</time>
+			${f.note ? `<span class="mo-kid__note" dir="auto">${esc(f.note)}</span>` : ''}
+		</a>`).join('')}</div>`));
+	if (posts.length) out.push(block('post', 'chat', 'كتبنا يومها', 'What we posted that day',
+		`<div class="mo-x__row">${posts.map((p, i) => {
+			const name = App.t(p.by === 'her' ? s.her : s.him);
+			return p.net === 'whatsapp'
+				? `<a class="mo-wa" style="--i:${i}" href="${esc(findHref('posts', p.text))}"><span class="mo-wa__bar">${esc(name)} <small>WhatsApp</small></span>
+					<span class="mo-wa__bubble mo-wa__bubble--${p.by === 'her' ? 'her' : 'him'}">${p.img ? `<img data-sketch="${esc(p.img)}" alt="">` : ''}<span dir="auto">${esc(p.text)}</span><small>${esc(fmtDate(p.date))} ✓✓</small></span></a>`
+				: `<a class="mo-fb" style="--i:${i}" href="${esc(findHref('posts', p.text))}"><span class="mo-fb__head"><span class="mo-fb__av">${doodle(p.by === 'her' ? 'bride' : 'groom', 26)}</span><span><b>${esc(name)}</b><small>${esc(longDate(p.date))} · Facebook</small></span></span>
+					<span class="mo-fb__text" dir="auto">${esc(p.text)}</span>${p.img ? `<img class="mo-fb__img" data-sketch="${esc(p.img)}" alt="">` : ''}
+					<span class="mo-fb__bar"><span>${doodle('heart', 16)} ${L('أعجبني', 'Like')}</span><span>${doodle('chat', 16)} ${L('تعليق', 'Comment')}</span></span></a>`;
+		}).join('')}</div>`));
+	if (notes.length) out.push(block('note', 'pen', 'كتبنا لبعض يومها', 'Notes we wrote that day',
+		`<div class="mo-x__row mo-x__row--notes">${notes.map((n, i) => `<a class="mo-sticky mo-sticky--${n.by === 'her' ? 'her' : 'him'}" style="--i:${i}" href="notes.html"><span class="mo-sticky__tape" aria-hidden="true"></span>
+			<span class="mo-sticky__text" dir="auto">${esc(App.t(n.text))}</span><small>— ${esc(App.t(n.by === 'her' ? s.her : s.him))}</small></a>`).join('')}</div>`));
+	if (favs.length) out.push(block('toy', 'star', 'لعبته المفضلة', 'The favourite toy',
+		`<div class="mo-x__row">${favs.map((f, i) => `<a class="mo-toy" style="--i:${i}" href="${esc(findHref('favorites', f.toy))}">
+			<span class="mo-toy__pics">${f.toyPic ? `<img data-sketch="${esc(f.toyPic)}" alt="">` : ''}${f.photo ? `<img data-sketch="${esc(f.photo)}" alt="">` : ''}</span>
+			<span class="mo-toy__label"><small>${L('لعبة', 'The toy of')} ${esc(kidName(s, f.kid))} ${L('المفضلة', '')}</small><b dir="auto">${esc(f.toy)}</b>${f.note ? `<span dir="auto">${esc(f.note)}</span>` : ''}</span>
+		</a>`).join('')}</div>`));
+	if (polaroids.length) out.push(block('pola', 'heart', 'من ألبومنا يومها', 'From our album that day',
+		`<div class="mo-x__row">${polaroids.map((g, i) => `<a class="mo-pola" style="--i:${i}" href="gallery.html">${img(g.photo, App.t(g.caption))}<span dir="auto">${esc(App.t(g.caption))}</span></a>`).join('')}</div>`));
+	if (chapters.length) out.push(block('book', 'book', 'فصل من حكايتنا', 'A chapter of our story',
+		`<div class="mo-x__row">${chapters.map((c, i) => { const cover = (c.photos || [])[0]; return `<a class="mo-book" style="--i:${i}" href="chapter.html?id=${encodeURIComponent(c.id)}">
+			<span class="mo-book__spine" aria-hidden="true"></span>
+			<span class="mo-book__cover">${cover ? img(typeof cover === 'string' ? cover : cover.photo, App.t(c.title)) : ''}<b dir="auto">${esc(App.t(c.title))}</b>${c.sub ? `<small dir="auto">${esc(App.t(c.sub))}</small>` : ''}<em>${L('اقرا الفصل', 'Read the chapter')} ${App.arrow}</em></span>
+		</a>`; }).join('')}</div>`));
+	if (places.length) out.push(block('card', 'mailbox', 'من أماكننا يومها', 'Places of ours that day',
+		`<div class="mo-x__row">${places.map((q, i) => `<a class="mo-post" style="--i:${i}" href="atlas.html#places">
+			${q.photo ? img(q.photo, App.t(q.title), 'mo-post__pic') : ''}
+			<span class="mo-post__side"><span class="mo-post__stamp" aria-hidden="true"><span>${doodle('pin', 28)}</span></span><span class="mo-post__mark" aria-hidden="true">${esc(fmtDate(q.date))}</span>
+				<b dir="auto">${esc(App.t(q.title))}</b>${q.where ? `<small dir="auto">${esc(App.t(q.where))}</small>` : ''}${q.place ? `<span dir="auto">${esc(App.t(q.place))}</span>` : ''}</span>
+		</a>`).join('')}</div>`));
+	if (trips.length) out.push(block('pass', 'plane', 'رحلة بدأت يومها', 'A trip that began that day',
+		`<div class="mo-x__row">${trips.map((t, i) => `<a class="mo-pass" style="--i:${i}" href="journey.html?id=${encodeURIComponent(t.id)}">
+			<span class="mo-pass__main"><small>${L('كارت الصعود', 'Boarding pass')}</small><b dir="auto">${esc(App.t(t.title))}</b>
+				<span class="mo-pass__route">${[(t.stops || [])[0], (t.stops || [])[Math.floor((t.stops || []).length / 2)]].filter(Boolean).map((st) => `<span dir="auto">${esc(App.t((s.places || []).find((q) => q.id === st.place)?.title) || App.t(st.head) || "")}</span>`).join(`<i>${doodle("plane", 18)}</i>`)}</span></span>
+			<span class="mo-pass__stub"><small>${L('التاريخ', 'Date')}</small><b>${esc(fmtDate(t.date || x.date))}</b><small>${L('محطات', 'Stops')}</small><b>${num((t.stops || []).length)}</b></span>
+		</a>`).join('')}</div>`));
+	if (!out.length) return;
+	box.innerHTML = out.join('');
+	box.hidden = false;
+	live.hydrateSketches(box);
+	hydrate(box);
+}
+
 /* ---- «ويومها كمان»: everything else on our site from the same day — a first of ours or the kids', a gift, a ticket,
    a post, a note, a trip on the map, a place, a chapter — each a card that opens it where it lives. What the page
    already shows (the place card, the chapter, the trip, the journal) isn't repeated. */
@@ -135,12 +220,11 @@ async function moreOf(main, s, x) {
 	const chapter = x.chapter && (s.chapters || []).find((c) => c.id === x.chapter);
 	if (chapter) shown.add(App.t(chapter.title));
 	try { for (const r of ((await live.load('food')).items || []).filter(foodHits(x))) [App.t(r.name), r.name?.ar, r.name?.en].forEach((n) => n && shown.add(n)); } catch { /* no food list: nothing to leave out */ }
-	hits = hits.filter((h) => h.page !== 'journal' && h.page !== 'tickets' && h.page !== 'gifts' && !shown.has(h.title));
-	// trips on the map that began that day, other than the one already linked
-	const linked = (s.journeys || []).find((t) => t.moment === x.id || t.stops.some((st) => (st.photos || []).includes(x.photo)));
-	const trips = (s.journeys || []).filter((t) => t !== linked && (t.moment === x.id || t.date === x.date))
-		.map((t) => ({ title: App.t(t.title), href: 'journey.html?id=' + encodeURIComponent(t.id), group: L('رحلاتنا', 'Our trips'), ic: 'route' }));
-	const all = [...trips, ...hits];
+	// what has its own section above: the day's places and captioned album photos, and whole lists drawn there
+	const on = sameDayOr(x);
+	for (const q of (s.places || []).filter(on)) shown.add(App.t(q.title));
+	for (const g of (s.gallery || []).filter(on)) if (g.caption) shown.add(App.t(g.caption));
+	const all = hits.filter((h) => !['journal', 'tickets', 'gifts'].includes(h.page) && !KIND_PAGES.has(h.page) && !shown.has(h.title));
 	if (!all.length) return;
 	box.innerHTML = '<h2 class="sec__title mo-more__h">' + doodle('sparkle', 26) + ' ' + L('ويومها كمان', 'Also from that day') + '</h2>'
 		+ '<div class="mo-more__grid">' + all.map((h, i) => '<a class="mo-more__a" style="--i:' + i + '" href="' + esc(h.href) + '">'
@@ -339,6 +423,7 @@ export default {
 				<section class="mo-food" id="mo-food" hidden></section>
 				<section class="mo-gifts" id="mo-gifts" hidden></section>
 				<section class="mo-tickets" id="mo-tickets" hidden></section>
+				<div class="mo-extras" id="mo-extras" hidden></div>
 				<section class="mo-more" id="mo-more" hidden></section>
 				${isFar(s, x) ? `<div class="moment-far">${farthestMap(s)}</div>` : ''}
 				${(() => {
@@ -364,6 +449,7 @@ export default {
 		foodOf(main, s, x);
 		giftsOf(main, s, x);
 		ticketsOf(main, s, x);
+		extrasOf(main, s, x);
 		moreOf(main, s, x);
 		/* our favourites of the day wear a heart; «نقّي صور اليوم ده» opens them in the photo sorter */
 		const wall = $('#mo-wall', main);
