@@ -82,10 +82,43 @@ async function giftsOf(main, s, x) {
 	if (!items.length) return;
 	const { giftTag } = await import('./gifts.js');
 	const bow = `<svg class="mo-gifts__bow" viewBox="0 0 120 64" aria-hidden="true"><path d="M60 30C44 8 14 2 10 18s22 28 50 14Z" /><path d="M60 30C76 8 106 2 110 18S88 46 60 32Z" /><path d="M56 34 40 62h12l8-14 8 14h12L64 34Z" /><rect x="52" y="22" width="16" height="16" rx="5" /></svg>`;
-	box.innerHTML = `<h2 class="sec__title mo-gifts__h">${doodle('gift', 26)} ${L(items.length === 1 ? 'هديتها يومها' : `${num(items.length)} هدايا يومها`, items.length === 1 ? 'The gift that day' : `${items.length} gifts that day`)}</h2>
+	box.innerHTML = `<h2 class="sec__title mo-gifts__h">${doodle('gift', 26)} ${L(items.length === 1 ? 'هدية يومها' : `${num(items.length)} هدايا يومها`, items.length === 1 ? 'The gift that day' : `${items.length} gifts that day`)}</h2>
 		<div class="mo-gifts__ribbon">${bow}</div>
 		<div class="mo-gifts__list">${items.map((g, i) => `<div class="mo-gifts__hang" style="--i:${i}">${giftTag(g, i,
 			`<a class="mo-gifts__go" href="gifts.html#find=${encodeURIComponent(String(g.what || '').slice(0, 60))}">${doodle('gift', 14)} ${L('في هدايانا', 'In our gifts')}</a>`)}</div>`).join('')}</div>`;
+	box.hidden = false;
+	live.hydrateSketches(box);
+}
+
+/* ---- «أكلنا فين يومها»: the restaurants of the day from «أكلنا» — our first time there that day, the moment named in
+   its "moment", or the moment's photos coming from its place's folder — each as the closed cover of its menu in its own
+   colour: the logo, the name, the line we wrote, what kind and where, how many dishes and the ones we love, and the
+   button that opens the menu itself on the food page. */
+const foodHits = (x) => {
+	const photos = [x.photo, ...(x.photos || [])].filter(Boolean).map((p) => (typeof p === 'string' ? p : p.photo));
+	return (r) => [].concat(r.moment || []).includes(x.id) || (fullDate(x.date) && r.date === x.date) || photos.some((p) => String(p).includes('/' + r.id + '/'));
+};
+async function foodOf(main, s, x) {
+	const box = $('#mo-food', main);
+	if (!box || !x) return;
+	let items = [];
+	try { items = ((await live.load('food')).items || []).filter(foodHits(x)); } catch { return; }
+	if (!items.length) return;
+	const who = { him: App.t(s.him), her: App.t(s.her), both: L('إحنا الاتنين', 'both of us') };
+	box.innerHTML = `<h2 class="sec__title mo-food__h">${doodle('dinner', 26)} ${L(items.length === 1 ? 'أكلنا فين يومها' : `${num(items.length)} أماكن أكلنا فيها يومها`, items.length === 1 ? 'Where we ate that day' : `${items.length} places we ate that day`)}</h2>
+		<div class="mo-food__list">${items.map((r, i) => {
+			const dishes = (r.sections || []).flatMap((sec) => sec.dishes || []);
+			const favs = dishes.filter((d) => d.fav).slice(0, 4);
+			return `<article class="mo-food__menu" style="--fm:${esc(r.color || '#c2185b')};--i:${i}">
+				<div class="mo-food__logo${r.img ? ' has-pic' : ''}" aria-hidden="true">${r.img ? `<img data-sketch="${esc(r.img)}" alt="">` : doodle(r.icon || 'dinner', 40)}</div>
+				<h3 dir="auto">${esc(App.t(r.name))}</h3>
+				${r.tagline ? `<p class="mo-food__tag" dir="auto">${esc(App.t(r.tagline))}</p>` : ''}
+				<p class="mo-food__info">${[App.t(r.cuisine), App.t(r.area)].filter(Boolean).map(esc).join(' · ')}</p>
+				${dishes.length ? `<p class="mo-food__n">${L(`${num(dishes.length)} أكلة في المنيو`, `${dishes.length} dishes on the menu`)}${r.date && r.date !== x.date ? ` · ${L('أول مرة', 'first time')} ${esc(fmtDate(r.date))}` : ''}</p>` : ''}
+				${favs.length ? `<ul class="mo-food__favs">${favs.map((d) => `<li><b dir="auto">${esc(App.t(d.name))}</b><small>♥ ${esc(who[d.fav] || '')}</small></li>`).join('')}</ul>` : ''}
+				<a class="btn btn--sm mo-food__open" href="food.html#${encodeURIComponent(r.id)}">${doodle('dinner', 16)} ${Y('افتح المنيو', 'افتحي المنيو', 'Open the menu')}</a>
+			</article>`;
+		}).join('')}</div>`;
 	box.hidden = false;
 	live.hydrateSketches(box);
 }
@@ -101,6 +134,7 @@ async function moreOf(main, s, x) {
 	const shown = new Set(placesOf(s, x).map((q) => App.t(q.title)));
 	const chapter = x.chapter && (s.chapters || []).find((c) => c.id === x.chapter);
 	if (chapter) shown.add(App.t(chapter.title));
+	try { for (const r of ((await live.load('food')).items || []).filter(foodHits(x))) [App.t(r.name), r.name?.ar, r.name?.en].forEach((n) => n && shown.add(n)); } catch { /* no food list: nothing to leave out */ }
 	hits = hits.filter((h) => h.page !== 'journal' && h.page !== 'tickets' && h.page !== 'gifts' && !shown.has(h.title));
 	// trips on the map that began that day, other than the one already linked
 	const linked = (s.journeys || []).find((t) => t.moment === x.id || t.stops.some((st) => (st.photos || []).includes(x.photo)));
@@ -302,6 +336,7 @@ export default {
 				${story ? story.split(/\n{2,}/).map((p) => `<p class="prose reveal">${esc(p)}</p>`).join('') : ''}
 				${x.code?.text ? `<figure class="mo-code reveal">${x.code.caption ? `<figcaption>${T(x.code.caption)}</figcaption>` : ''}<pre dir="ltr" tabindex="0"><code>${esc(x.code.text)}</code></pre>${x.code.run ? `<button class="btn mo-code__run" type="button" id="mo-run">▶ ${Y('شغّل البرنامج', 'شغّلي البرنامج', 'Run the program')}</button><div id="mo-console"></div>` : ''}</figure>` : ''}
 				<section class="mo-journal" id="mo-journal" hidden></section>
+				<section class="mo-food" id="mo-food" hidden></section>
 				<section class="mo-gifts" id="mo-gifts" hidden></section>
 				<section class="mo-tickets" id="mo-tickets" hidden></section>
 				<section class="mo-more" id="mo-more" hidden></section>
@@ -326,6 +361,7 @@ export default {
 		if (isFar(s, x)) drawFarthest(main, s);
 		drawPlace(main);
 		journalOf(main, s, x);
+		foodOf(main, s, x);
 		giftsOf(main, s, x);
 		ticketsOf(main, s, x);
 		moreOf(main, s, x);

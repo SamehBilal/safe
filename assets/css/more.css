@@ -2538,7 +2538,28 @@
 .mo-journal[hidden] { display: none; }
 .mo-journal__h { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; }
 
-/* «هدايا يومها» on a moment: a ribbon tied in a bow across the page, and the day's gifts hanging from it as the gifts
+/* «أكلنا فين يومها» on a moment: each restaurant of the day as the closed cover of its menu, like on «أكلنا» — its
+   colour, a gold double rule round the edge, the logo in a ring, the name, and the button that opens the menu */
+.mo-food { display: grid; gap: 16px; margin: 34px 0 26px; }
+.mo-food[hidden] { display: none; }
+.mo-food__h { display: flex; align-items: center; gap: 10px; margin: 0; }
+.mo-food__list { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; }
+.mo-food__menu { --gold: #d9a93c; --menu-ink: #2a323f; position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; flex: 0 1 300px; padding: 30px 24px 24px; text-align: center; color: var(--menu-ink); background: radial-gradient(circle at 50% 0, color-mix(in srgb, var(--fm) 12%, #fffdf6) 0 40%, #fbf6ea 100%); border: 1.5px solid var(--ink, #37353f); border-radius: 6px 14px 14px 6px; box-shadow: inset 10px 0 0 0 var(--fm), inset 12px 0 0 0 color-mix(in srgb, var(--fm) 60%, #000), calc(var(--bujo-x, 1) * 5px) 5px 0 0 color-mix(in srgb, var(--fm) 45%, transparent); rotate: calc((var(--i) - .5) * 1.2deg); }
+[dir='rtl'] .mo-food__menu { border-radius: 14px 6px 6px 14px; box-shadow: inset -10px 0 0 0 var(--fm), inset -12px 0 0 0 color-mix(in srgb, var(--fm) 60%, #000), calc(var(--bujo-x, 1) * 5px) 5px 0 0 color-mix(in srgb, var(--fm) 45%, transparent); }
+.mo-food__menu::before { content: ''; position: absolute; inset: 10px 12px 10px 22px; border: 3px double var(--gold); border-radius: 4px; pointer-events: none; }
+[dir='rtl'] .mo-food__menu::before { inset: 10px 22px 10px 12px; }
+.mo-food__logo { display: grid; place-items: center; width: 84px; height: 84px; margin-bottom: 4px; overflow: hidden; color: var(--fm); background: #fff; border: 3px solid var(--gold); border-radius: 50%; box-shadow: 0 0 0 4px #fff, 0 0 0 5.5px var(--fm); }
+.mo-food__logo img { width: 100%; height: 100%; object-fit: cover; }
+.mo-food__menu h3 { margin: 4px 0 0; font: 1.7rem/1.15 var(--f-label); letter-spacing: .08em; text-transform: uppercase; text-shadow: 1px 1px 0 #fff, 3px 3px 0 color-mix(in srgb, var(--fm) 55%, transparent); }
+:lang(ar) .mo-food__menu h3 { font: 400 2.1rem/1.35 var(--f-script); letter-spacing: 0; }
+.mo-food__tag { margin: 2px 0 4px; padding-top: 10px; font-size: .86rem; font-weight: 700; border-top: 4px double var(--menu-ink); }
+.mo-food__info, .mo-food__n { margin: 0; font-size: .8rem; color: color-mix(in srgb, var(--menu-ink) 70%, transparent); }
+.mo-food__favs { display: grid; gap: 4px; width: 100%; margin: 6px 0 2px; padding: 8px 0 0; list-style: none; border-top: 1px dashed color-mix(in srgb, var(--menu-ink) 35%, transparent); }
+.mo-food__favs li { display: flex; justify-content: space-between; gap: 8px; font-size: .84rem; }
+.mo-food__favs small { color: var(--fm); font-weight: 700; white-space: nowrap; }
+.mo-food__open { margin-top: 8px; position: relative; z-index: 1; }
+
+/* «هدايا يومها» on a moment:a ribbon tied in a bow across the page, and the day's gifts hanging from it as the gifts
    page's own tags, each on its string, swaying a little */
 .mo-gifts { display: grid; margin: 34px 0 26px; --rib: var(--coral, #f07167); }
 .mo-gifts[hidden] { display: none; }
