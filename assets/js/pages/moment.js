@@ -63,13 +63,14 @@ async function ticketsOf(main, s, x) {
 	let items = [];
 	try { items = ((await live.load('tickets')).items || []).filter((t) => t.moment === x.id || (fullDate(x.date) && t.date === x.date)); } catch { return; }
 	if (!items.length) return;
-	const { stub } = await import('./tickets.js');
+	const { stub, posters } = await import('./tickets.js');
 	box.innerHTML = `<h2 class="sec__title mo-tickets__h">${doodle('ticket', 26)} ${L(items.length === 1 ? 'تذكرتنا يومها' : `${num(items.length)} تذاكر من يومها`, items.length === 1 ? 'Our ticket from that day' : `${items.length} tickets from that day`)}</h2>
 		<div class="mo-tickets__list">${items.map((t) => stub(t,
 			t.photo ? `<img class="zoom" data-sketch="${esc(t.photo)}" alt="${esc(L('التذكرة نفسها', 'The ticket itself'))}" loading="lazy">` : '',
 			`<a class="mo-tickets__go" href="tickets.html#tk-${esc(t.id)}">${doodle('ticket', 14)} ${L('في كشكول التذاكر', 'In our scrapbook')}</a>`)).join('')}</div>`;
 	box.hidden = false;
 	live.hydrateSketches(box);
+	posters(box);
 }
 
 /* ---- «هدايا يومها»: the gifts given that day (or naming the moment in "moment"), hanging from a ribbon tied in a bow

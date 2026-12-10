@@ -1,6 +1,7 @@
-import { L, esc, fmtDate, num, $$ } from '../shell.js';
+import { L, esc, fmtDate, num, $$, mediaURL } from '../shell.js';
 import { listPage, shorten } from '../listpage.js';
 import { doodle } from '../doodles.js';
+import * as live from '../live.js';
 
 /* «تذاكر وفواتير» — the scrapbook: cinema tickets, train tickets, café receipts, entry tickets, kept with where and
    when they were. Top: the box office — a marquee sign with its bulbs «تذكرة لاتنين», and a roll of tickets unwinding
@@ -32,11 +33,32 @@ export function stub(x, photo = '', extra = '') {
 			${extra}
 		</div>
 		<div class="tk-side">
+			${x.type === 'cinema' ? `<span class="tk-poster" data-movie="${esc(x.what)}" hidden></span>` : ''}
 			<small>${L('التاريخ', 'Date')}</small><b>${x.date ? esc(fmtDate(x.date)) : '—'}</b>
 			${x.price ? `<small>${L('السعر', 'Price')}</small><b dir="auto">${esc(x.price)}</b>` : ''}
 			<span class="tk-no">№ ${serial(x.id)}</span>
 		</div>
 	</article>`;
+}
+
+/* a cinema ticket gets its film's poster clipped to the stub: the cover from «اتفرجنا على إيه» (or the poster added
+   from a phone), matched by the film's title */
+const key = (t) => String(t || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[^\p{L}\p{N}]/gu, '');
+export async function posters(root) {
+	const spots = $$('.tk-poster[data-movie]:not(.is-on)', root);
+	if (!spots.length) return;
+	let all = [];
+	try { const m = await live.load('movies'); all = [...(m.items || []), ...(m.top || []), ...(m.towatch || [])].filter((y) => y.cover || y.pic); } catch { return; }
+	for (const el of spots) {
+		const k = key(el.dataset.movie);
+		const mv = k && (all.find((y) => key(y.title) === k) || all.find((y) => key(y.title) && (k.startsWith(key(y.title)) || key(y.title).startsWith(k))));
+		if (!mv) continue;
+		el.classList.add('is-on');
+		el.title = mv.title;
+		const alt = esc(L(`بوستر ${mv.title}`, `${mv.title} poster`));
+		if (mv.cover) mediaURL(mv.cover).then((u) => { el.innerHTML = `<img src="${u}" alt="${alt}" decoding="async">`; el.hidden = false; }).catch(() => {});
+		else { el.innerHTML = `<img data-sketch="${esc(mv.pic)}" alt="${alt}" decoding="async">`; el.hidden = false; live.hydrateSketches(el); }
+	}
 }
 
 export default listPage({
@@ -81,6 +103,7 @@ export default listPage({
 	/* the kind chips get their drawings */
 	painted: (root) => {
 		for (const c of $$('#lp-chips [data-v]', root)) if (c.dataset.v && !c.querySelector('svg')) c.insertAdjacentHTML('afterbegin', doodle(kindOf(c.dataset.v)[1], 16) + ' ');
+		posters(root);
 	},
 	card: (x, c) => stub(x, c.photo(x), c.del(x)),
 	empty: ['أول تذكرة تتلزّق هنا ♥', 'The first ticket goes here ♥'],
