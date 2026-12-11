@@ -127,12 +127,23 @@ async function foodOf(main, s, x) {
 /* ---- Everything else from the day, each kind in its own look (the rest, if any, stays in «ويومها كمان»):
    «أول مرة لينا» a rosette medal for each of our firsts · the boys' firsts as a page of their baby book · the posts as
    the post itself (a Facebook card, or a WhatsApp bubble) · the notes we wrote that day as sticky notes on tape · a
-   favourite toy as a toy-box label · captioned album photos as polaroids · a chapter of that day as a book on its
+   favourite toy as a toy-box label · captioned album photos as polaroids · an album with a photo from that day as
+   the album itself, cloth-bound, its cover photo in a window with photo corners and two more peeking out · a chapter of that day as a book on its
    cover · a place from that day as a postcard with its stamp and postmark · a trip on the map as a boarding pass. */
 const KIND_PAGES = new Set(['ourfirsts', 'firsts', 'posts', 'favorites', 'notes', 'chapters']);
 const findHref = (page, title) => `${page}.html#find=${encodeURIComponent(String(title || '').slice(0, 60))}`;
 const sameDayOr = (x) => (it) => [].concat(it.moment || []).includes(x.id) || (fullDate(x.date) && String(it.date || '').slice(0, 10) === x.date);
 const kidName = (s, id) => App.t((s.family?.members || []).find((m) => m.id === id)?.name) || id || '';
+/* the photo albums that have a photo from that day: each with its photos and videos counted and three to show */
+const VIDEO = /\.(mp4|webm|mov|m4v)$/i;
+const albumsOn = (s, on) => {
+	const by = new Map();
+	for (const g of s.gallery || []) { const n = App.t(g.album); if (n) { if (!by.has(n)) by.set(n, { name: n, items: [], hit: false }); const a = by.get(n); a.items.push(g); if (on(g)) a.hit = true; } }
+	return [...by.values()].filter((a) => a.hit).map((a) => {
+		const vids = a.items.filter((g) => VIDEO.test(g.photo)).length;
+		return { name: a.name, photos: a.items.length - vids, videos: vids, pics: a.items.filter((g) => !VIDEO.test(g.photo)).slice(0, 3).map((g) => g.photo) };
+	});
+};
 const block = (cls, ic, ar, en, inner) => `<section class="mo-x mo-x--${cls}"><h2 class="sec__title mo-x__h">${doodle(ic, 26)} ${L(ar, en)}</h2>${inner}</section>`;
 async function extrasOf(main, s, x) {
 	const box = $('#mo-extras', main);
@@ -143,6 +154,7 @@ async function extrasOf(main, s, x) {
 	const own = new Set(photosOf(x).map((p) => p.photo));
 	const notes = (s.notes || []).filter(on);
 	const polaroids = (s.gallery || []).filter((g) => on(g) && g.caption && !own.has(g.photo));
+	const albums = albumsOn(s, on);
 	const chapters = (s.chapters || []).filter((c) => c.id !== x.chapter && on(c));
 	const shownPlaces = new Set(placesOf(s, x).map((q) => q.id));
 	const places = (s.places || []).filter((q) => on(q) && !shownPlaces.has(q.id));
@@ -185,6 +197,17 @@ async function extrasOf(main, s, x) {
 		</a>`).join('')}</div>`));
 	if (polaroids.length) out.push(block('pola', 'heart', 'من ألبومنا يومها', 'From our album that day',
 		`<div class="mo-x__row">${polaroids.map((g, i) => `<a class="mo-pola" style="--i:${i}" href="gallery.html">${img(g.photo, App.t(g.caption))}<span dir="auto">${esc(App.t(g.caption))}</span></a>`).join('')}</div>`));
+	if (albums.length) out.push(block('alb', 'camera', albums.length === 1 ? 'ألبوم يومها' : `${num(albums.length)} ألبومات يومها`, albums.length === 1 ? 'The album from that day' : `${albums.length} albums from that day`,
+		`<div class="mo-x__row">${albums.map((al, i) => { const [p1, p2, p3] = al.pics; return `<a class="mo-alb" style="--i:${i}" href="${esc(findHref('gallery', al.name))}">
+			<span class="mo-alb__peek" aria-hidden="true">${[p2, p3].filter(Boolean).map((p) => img(p, '')).join('')}</span>
+			<span class="mo-alb__cover">
+				${p1 ? `<span class="mo-alb__window">${img(p1, al.name)}<i></i><i></i><i></i><i></i></span>` : `<span class="mo-alb__window mo-alb__window--none">${doodle('camera', 44)}</span>`}
+				<small>${L('ألبوم صور', 'Photo album')}</small>
+				<b dir="auto">${esc(al.name)}</b>
+				<span class="mo-alb__n">${[al.photos && L(al.photos === 1 ? 'صورة واحدة' : `${num(al.photos)} صورة`, `${al.photos} photo${al.photos === 1 ? '' : 's'}`), al.videos && L(al.videos === 1 ? 'فيديو واحد' : `${num(al.videos)} فيديو`, `${al.videos} video${al.videos === 1 ? '' : 's'}`)].filter(Boolean).join(' · ')}</span>
+				<em>${Y('افتح الألبوم', 'افتحي الألبوم', 'Open the album')} ${App.arrow}</em>
+			</span>
+		</a>`; }).join('')}</div>`));
 	if (chapters.length) out.push(block('book', 'book', 'فصل من حكايتنا', 'A chapter of our story',
 		`<div class="mo-x__row">${chapters.map((c, i) => { const cover = (c.photos || [])[0]; return `<a class="mo-book" style="--i:${i}" href="chapter.html?id=${encodeURIComponent(c.id)}">
 			<span class="mo-book__spine" aria-hidden="true"></span>
@@ -225,6 +248,7 @@ async function moreOf(main, s, x) {
 	const on = sameDayOr(x);
 	for (const q of (s.places || []).filter(on)) shown.add(App.t(q.title));
 	for (const g of (s.gallery || []).filter(on)) if (g.caption) shown.add(App.t(g.caption));
+	for (const al of albumsOn(s, on)) shown.add(al.name);
 	const all = hits.filter((h) => !['journal', 'tickets', 'gifts'].includes(h.page) && !KIND_PAGES.has(h.page) && !shown.has(h.title));
 	if (!all.length) return;
 	box.innerHTML = '<h2 class="sec__title mo-more__h">' + doodle('sparkle', 26) + ' ' + L('ويومها كمان', 'Also from that day') + '</h2>'

@@ -2685,6 +2685,33 @@
 :lang(ar) .mo-pola span { font: 700 .95rem/1.5 var(--f-body); }
 
 /* a chapter of that day: a book standing on its cover, the spine at its side */
+/* an album from that day: the album itself, cloth-bound in green linen with a gold rule, its cover photo in a window held
+   by four photo corners, and two more of its photos peeking out from behind */
+.mo-alb { position: relative; display: block; flex: 0 1 300px; padding-top: 64px; filter: drop-shadow(6px 8px 0 color-mix(in srgb, var(--ink, #37353f) 18%, transparent)); transition: translate .2s; }
+.mo-alb:hover { translate: 0 -4px; }
+.mo-alb__peek img { position: absolute; top: 0; width: 42%; aspect-ratio: 3 / 4; object-fit: cover; border: 5px solid #fbf8f1; border-bottom-width: 14px; box-shadow: 0 3px 8px rgba(30, 20, 10, .28); transition: rotate .25s, translate .25s; }
+.mo-alb__peek img:first-child { inset-inline-start: 8%; rotate: -9deg; }
+.mo-alb__peek img:last-child:not(:first-child) { inset-inline-end: 8%; rotate: 8deg; }
+.mo-alb:hover .mo-alb__peek img:first-child { rotate: -14deg; translate: 0 -8px; }
+.mo-alb:hover .mo-alb__peek img:last-child:not(:first-child) { rotate: 13deg; translate: 0 -8px; }
+.mo-alb__cover { position: relative; z-index: 1; display: grid; justify-items: center; gap: 4px; padding: 22px 22px 20px 34px; text-align: center; color: #fdf6e6;
+	background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0, 0, 0, .07) 0 1px, transparent 1px 3px), #2f5d50;
+	border: 1.5px solid var(--ink, #37353f); border-radius: 5px 14px 14px 5px; outline: 1.5px solid rgba(255, 214, 107, .5); outline-offset: -10px;
+	box-shadow: inset 16px 0 0 -2px rgba(0, 0, 0, .2), inset 17px 0 0 -2px rgba(255, 214, 107, .35); }
+[dir='rtl'] .mo-alb__cover { padding: 22px 34px 20px 22px; border-radius: 14px 5px 5px 14px; box-shadow: inset -16px 0 0 -2px rgba(0, 0, 0, .2), inset -17px 0 0 -2px rgba(255, 214, 107, .35); }
+.mo-alb__window { position: relative; display: block; width: 86%; aspect-ratio: 4 / 3; margin-bottom: 10px; padding: 9px; background: #fbf8f1; border: 1.5px solid var(--ink, #37353f); rotate: -1.5deg; }
+.mo-alb__window img { width: 100%; height: 100%; object-fit: cover; }
+.mo-alb__window--none { display: grid; place-items: center; color: #2f5d50; }
+.mo-alb__window i { position: absolute; width: 18px; height: 18px; background: #2b2b33; }
+.mo-alb__window i:nth-of-type(1) { top: 5px; left: 5px; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.mo-alb__window i:nth-of-type(2) { top: 5px; right: 5px; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.mo-alb__window i:nth-of-type(3) { bottom: 5px; left: 5px; clip-path: polygon(0 0, 100% 100%, 0 100%); }
+.mo-alb__window i:nth-of-type(4) { bottom: 5px; right: 5px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.mo-alb__cover small { font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; opacity: .8; }
+.mo-alb__cover b { font: 400 2rem/1.15 var(--f-script); color: #ffe9a8; }
+.mo-alb__n { font-size: .85rem; opacity: .9; }
+.mo-alb__cover em { margin-top: 6px; font-style: normal; font-weight: 800; font-size: .85rem; color: #ffd66b; }
+@media (prefers-reduced-motion: reduce) { .mo-alb, .mo-alb__peek img { transition: none; } }
 .mo-book { display: flex; flex: 0 1 280px; filter: drop-shadow(6px 8px 0 color-mix(in srgb, var(--ink, #37353f) 18%, transparent)); transition: translate .2s; }
 .mo-book:hover { translate: 0 -4px; }
 .mo-book__spine { flex: 0 0 22px; background: linear-gradient(90deg, #7a1f3d, #b0305a 45%, #7a1f3d); border: 1.5px solid var(--ink, #37353f); border-radius: 6px 0 0 6px; }
