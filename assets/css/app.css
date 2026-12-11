@@ -912,6 +912,13 @@ a.am-flag { pointer-events: auto; cursor: pointer; }
 @keyframes lt-glow { 0%, 100% { opacity: 1; filter: brightness(1.08); } 45% { opacity: var(--lo); filter: brightness(.85); box-shadow: 0 0 0 1px rgba(55, 53, 63, .4), 0 0 3px 0 var(--c); } }
 @keyframes lt-wink { 0%, 70%, 100% { opacity: 1; } 76%, 84% { opacity: .18; box-shadow: none; } 90% { opacity: .85; } }
 @media (prefers-reduced-motion: reduce) { .lt-b::after { animation: none; } }
+/* the holiday string: rounder coloured bulbs, each one lit through and twinkling between full glow and dim */
+.lt--hol .lt-b { width: 11px; height: 18px; margin-left: -5.5px; }
+.lt--hol .lt-b::before { left: 2.5px; }
+.lt--hol .lt-b::after { top: 4px; width: 11px; height: 15px; border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%; background: radial-gradient(circle at 40% 32%, color-mix(in srgb, var(--c) 35%, #fff) 0 18%, var(--c) 55%); box-shadow: none; animation: lt-twinkle 2.4s ease-in-out var(--d) infinite; }
+@keyframes lt-twinkle { 0%, 100% { opacity: 1; filter: drop-shadow(0 0 7px var(--c)) drop-shadow(0 0 2px #fff); } 50% { opacity: .4; filter: drop-shadow(0 0 2px var(--c)); } }
+.lt--hol.is-still .lt-b::after { animation: none; filter: drop-shadow(0 0 5px var(--c)); opacity: .9; }
+@media (prefers-reduced-motion: reduce) { .lt--hol .lt-b::after { animation: none; filter: drop-shadow(0 0 5px var(--c)); opacity: .9; } }
 /* in the dark, a string hangs under the top bar on every page (not where the page has its own) */
 .lt--hd { display: none; top: 100% !important; }
 :root[data-theme="dark"] .lt--hd { display: block; }
