@@ -96,10 +96,11 @@ export default {
 		const tiles = $('.jx__tiles', frame), svg = $('.jx__svg', frame), pins = $('.jx__pins', frame);
 		const place = (st) => (st.place ? (s.places || []).find((p) => p.id === st.place) : null);
 		const spots = js.map((j) => j.stops.map((st) => where(place(st) || st)));
+		const vias = js.map((j) => j.stops.map((st) => (st.via || []).map(where).filter(Boolean)));
 
 		/* the map around every stop of every trip, and each trip's road drawn on it in turn (oldest first) */
 		const layout = () => {
-			const f = fit(tiles, spots.flat().filter(Boolean), { pad: 46, maxZ: 9 });
+			const f = fit(tiles, [...spots.flat(), ...vias.flat(2)].filter(Boolean), { pad: 46, maxZ: 9 });
 			svg.setAttribute('viewBox', `0 0 ${f.W} ${f.H}`);
 			const seen = new Set();
 			let pinHTML = '';
@@ -116,11 +117,15 @@ export default {
 						pinHTML += `<span class="jx-pin${home ? ' is-home' : ''}" data-trip="${esc(j.id)}" style="left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px;--jc:${col(j)}">${home ? doodle('house', 14) : ''}</span>`;
 					}
 					if (!prev) { d = `M${p.x.toFixed(1)} ${p.y.toFixed(1)}`; prev = p; return; }
-					const dx = p.x - prev.x, dy = p.y - prev.y, len = Math.hypot(dx, dy);
-					if (len < 1) return;
-					const b = (k % 2 ? 1 : -1) * Math.min(0.22 * len, 60);
-					d += `Q${((prev.x + p.x) / 2 - (dy / len) * b).toFixed(1)} ${((prev.y + p.y) / 2 + (dx / len) * b).toFixed(1)} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
-					prev = p;
+					// through the roads taken to reach this stop (its «via»), if it has them
+					const way = vias[i][k].map((v) => f.at(v));
+					for (const [n, q] of [...way, p].entries()) {
+						const dx = q.x - prev.x, dy = q.y - prev.y, len = Math.hypot(dx, dy);
+						if (len < 1) continue;
+						const b = ((k + n) % 2 ? 1 : -1) * (way.length ? Math.min(0.06 * len, 12) : Math.min(0.22 * len, 60));
+						d += `Q${((prev.x + q.x) / 2 - (dy / len) * b).toFixed(1)} ${((prev.y + q.y) / 2 + (dx / len) * b).toFixed(1)} ${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
+						prev = q;
+					}
 				});
 				return d ? `<path class="jx-road" data-trip="${esc(j.id)}" d="${d}" pathLength="1" style="--jc:${col(j)};--n:${order.indexOf(i)}"/>` : '';
 			}).join('');

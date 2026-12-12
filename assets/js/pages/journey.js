@@ -11,6 +11,8 @@ import { fit, where } from '../tilemap.js';
 
 const year = (d) => (App.lang === 'ar' ? num(+String(d).slice(0, 4)).replace(/[٬,]/g, '') : String(d).slice(0, 4));
 const CAR = `<svg viewBox="0 0 40 24" width="34" height="20" aria-hidden="true"><path d="M5 15c0-3 1-4 4-5l5-5c1-1 2-1 4-1h7c2 0 3 0 4 2l3 4c3 0 5 1 5 4v3c0 1-1 2-2 2H7c-1 0-2-1-2-2Z" fill="var(--jc)" stroke="#37353f" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 6h5v4h-8Zm8 0h4l3 4h-7Z" fill="#cfe9f7" stroke="#37353f" stroke-width="1.2"/><circle cx="12" cy="19" r="3.4" fill="#37353f"/><circle cx="31" cy="19" r="3.4" fill="#37353f"/><circle cx="12" cy="19" r="1.3" fill="#fff"/><circle cx="31" cy="19" r="1.3" fill="#fff"/></svg>`;
+// a trip taken by bus (story.json «ride»: "bus") has a little bus on the road instead of the car
+const BUS = `<svg viewBox="0 0 44 26" width="38" height="22" aria-hidden="true"><path d="M3 5c0-2 1-3 3-3h30c2 0 3 1 4 3l2 6v8c0 1-1 2-2 2H5c-1 0-2-1-2-2Z" fill="var(--jc)" stroke="#37353f" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 5h6v6H6Zm8 0h6v6h-6Zm8 0h6v6h-6Zm8 0h5l2 6h-7Z" fill="#cfe9f7" stroke="#37353f" stroke-width="1.1"/><path d="M3 14h39" stroke="#37353f" stroke-width="1" opacity=".45"/><circle cx="11" cy="21" r="3.4" fill="#37353f"/><circle cx="34" cy="21" r="3.4" fill="#37353f"/><circle cx="11" cy="21" r="1.3" fill="#fff"/><circle cx="34" cy="21" r="1.3" fill="#fff"/></svg>`;
 
 export default {
 	title: { ar: 'رحلة', en: 'A trip' },
@@ -40,7 +42,7 @@ export default {
 			<div class="jr__story">
 				<div class="jr__mapcol"><div class="jr__frame" style="direction:ltr">
 					<span class="jr__tape" aria-hidden="true"></span>
-					<div class="jr__world"><div class="jr__tiles" aria-hidden="true"></div><svg class="jr__svg" aria-hidden="true"><path class="jr__road-bg"/><path class="jr__road"/></svg><div class="jr__pins"></div><span class="jr__car">${CAR}</span></div>
+					<div class="jr__world"><div class="jr__tiles" aria-hidden="true"></div><svg class="jr__svg" aria-hidden="true"><path class="jr__road-bg"/><path class="jr__road"/></svg><div class="jr__pins"></div><span class="jr__car">${j.ride === 'bus' ? BUS : CAR}</span></div>
 				</div></div>
 				<ol class="jr__stops">${j.stops.map((st, i) => stop(j, st, i)).join('')}</ol>
 			</div>
@@ -60,11 +62,14 @@ export default {
 			const road = $('.jr__road', sec), bg = $('.jr__road-bg', sec), car = $('.jr__car', sec), pins = $('.jr__pins', sec);
 			const stops = $$('.jr-stop', sec);
 			const spots = j.stops.map((st) => where(place(st) || st));
+			// the roads taken to reach a stop (its «via»): points the road passes through, not stops of their own
+			const vias = j.stops.map((st) => (st.via || []).map(where).filter(Boolean));
 			const run = { sec, frame, world, road, car, stops, cum: [0], total: 0, pts: [], pinEls: [], scale: 1, tx: 0, ty: 0, W: 0, H: 0 };
 
-			/* lay the map and draw the road through every stop: each leg bends a little, alternately, like a real road */
+			/* lay the map and draw the road through every stop: along the roads a leg was given it keeps close to them,
+			   otherwise each leg bends a little, alternately, like a real road */
 			run.layout = () => {
-				const f = fit(tiles, spots.filter(Boolean), { pad: 70, maxZ: 15 });
+				const f = fit(tiles, [...spots, ...vias.flat()].filter(Boolean), { pad: 70, maxZ: 15 });
 				run.W = f.W; run.H = f.H;
 				svg.setAttribute('viewBox', `0 0 ${f.W} ${f.H}`);
 				run.pts = spots.map((p) => (p ? f.at(p) : null));
@@ -73,8 +78,15 @@ export default {
 				run.pts.forEach((p, i) => {
 					if (!p) return;
 					if (!prev) { d = `M${p.x.toFixed(1)} ${p.y.toFixed(1)}`; prev = p; legs.push(''); return; }
-					const dx = p.x - prev.x, dy = p.y - prev.y, len = Math.hypot(dx, dy);
-					const leg = len < 1 ? `L${p.x.toFixed(1)} ${p.y.toFixed(1)}` : (() => { const b = (i % 2 ? 1 : -1) * Math.min(0.22 * len, 90); const cx = (prev.x + p.x) / 2 - (dy / len) * b, cy = (prev.y + p.y) / 2 + (dx / len) * b; return `Q${cx.toFixed(1)} ${cy.toFixed(1)} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`; })();
+					const way = vias[i].map((v) => f.at(v));
+					let from = prev, leg = '';
+					[...way, p].forEach((q, n) => {
+						const dx = q.x - from.x, dy = q.y - from.y, len = Math.hypot(dx, dy);
+						if (len < 1) { leg += `L${q.x.toFixed(1)} ${q.y.toFixed(1)}`; from = q; return; }
+						const b = ((i + n) % 2 ? 1 : -1) * (way.length ? Math.min(0.06 * len, 20) : Math.min(0.22 * len, 90));
+						leg += `Q${((from.x + q.x) / 2 - (dy / len) * b).toFixed(1)} ${((from.y + q.y) / 2 + (dx / len) * b).toFixed(1)} ${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
+						from = q;
+					});
 					legs.push(`M${prev.x.toFixed(1)} ${prev.y.toFixed(1)}${leg}`);
 					d += leg;
 					prev = p;
