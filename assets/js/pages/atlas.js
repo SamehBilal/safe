@@ -1,6 +1,7 @@
 import { L, Y, T, esc, img, fmtDate, pageHead, related, App, $, $$, num, REDUCE, hydrate } from '../shell.js';
 import { doodle } from '../doodles.js';
 import * as live from '../live.js';
+import { stripArrows } from '../bdmore.js';
 import { GOV, govName, loadTrips, mapSVG } from './trips.js';
 import { fit, where, here, nearestGov, CAPITALS, km } from '../tilemap.js';
 import { setupNote } from './journal.js';
@@ -152,7 +153,11 @@ export default {
 				<button class="at-tab" type="button" role="tab" aria-selected="false" aria-controls="at-pane-passport" data-tab="passport">${doodle('suitcase', 18)} ${L('جواز سفرنا', 'Our passport')}</button>
 			</div>
 			<div class="at-pane" id="at-pane-cities" role="tabpanel">
-			<div class="at-strip" id="at-row" role="tablist" aria-label="${L('مدننا', 'Our cities')}"></div>
+			<div class="bdw__film at-film">
+				<button type="button" class="bdw__arr bdw__arr--prev" data-go="-1" aria-label="${L('المدن اللي قبل', 'Previous cities')}"><span aria-hidden="true">${App.lang === 'ar' ? '→' : '←'}</span></button>
+				<div class="at-strip" id="at-row" role="tablist" aria-label="${L('مدننا', 'Our cities')}"></div>
+				<button type="button" class="bdw__arr bdw__arr--next" data-go="1" aria-label="${L('المدن اللي بعد', 'Next cities')}"><span aria-hidden="true">${App.lang === 'ar' ? '←' : '→'}</span></button>
+			</div>
 			${mapBlock('at-city', false)}
 			${live.canWrite() ? '' : `<div class="narrow" style="margin:28px auto 0">${setupNote()}</div>`}
 			<details class="composer reveal narrow" style="margin:28px auto 0"${live.canWrite() ? '' : ' hidden'}>
@@ -240,6 +245,7 @@ export default {
 			<small>${count(c.places.length)}</small>
 		</button>`).join('');
 		row.addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) show(b.dataset.c); });
+		stripArrows(row);
 		for (const card of [...$$('[data-c]', strip), ...$$('[data-c]', row)]) {
 			const c = list.find((x) => x.id === card.dataset.c), t = $('.at-card__tiles', card);
 			const v = fit(t, [...c.places.map((p) => p.at), centreOf(c)], { pad: 18, zoom: 12, maxZ: 13, minZ: 7, center: centreOf(c), poster: true, detail: 2 });

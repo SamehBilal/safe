@@ -72,7 +72,12 @@ export function filmstrip(root) {
 		e.preventDefault();
 		strip.scrollBy({ left: (document.documentElement.dir === 'rtl' ? -1 : 1) * e.deltaY });
 	}, { passive: false });
-	// the arrows move a screenful at a time, in the reading direction; each one fades out at its end of the strip
+	stripArrows(strip);
+}
+
+/** Arrows for a sideways strip inside a .bdw__film (the birthdays' filmstrip, the atlas's city posters): they move a
+    screenful at a time, in the reading direction, and each one fades out at its end of the strip. */
+export function stripArrows(strip) {
 	const film = strip.closest('.bdw__film'), rtl = () => document.documentElement.dir === 'rtl';
 	const ends = () => {
 		const max = strip.scrollWidth - strip.clientWidth, at = Math.abs(strip.scrollLeft);

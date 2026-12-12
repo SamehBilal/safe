@@ -1518,6 +1518,12 @@
 /* the cities: a row of small dark street posters, scrolling sideways without a scrollbar */
 .at-strip { display: flex; gap: 14px; margin: 0 0 22px; padding: 6px 4px 12px; overflow-x: auto; scrollbar-width: none; }
 .at-strip::-webkit-scrollbar { display: none; }
+/* the row of city posters slides with the filmstrip's yellow arrows (bdw__arr, live.css) */
+.at-film { margin: 0 0 22px; }
+.at-film .at-strip { margin: 0; scroll-behavior: smooth; }
+.at-film .bdw__arr--prev { inset-inline-start: -6px; }
+.at-film .bdw__arr--next { inset-inline-end: -6px; }
+@media (prefers-reduced-motion: reduce) { .at-film .at-strip { scroll-behavior: auto; } }
 .at-card { display: grid; flex: 0 0 150px; justify-items: center; gap: 4px; padding: 8px 8px 10px; color: #f3efe4; background: #16181d; border: 1.5px solid #37353f; border-radius: 4px; box-shadow: 0 8px 16px -8px rgba(0, 0, 0, .5); cursor: pointer; transition: translate .2s, outline-color .2s; outline: 3px solid transparent; outline-offset: 3px; }
 .at-card:hover { translate: 0 -3px; }
 .at-card.is-on { outline-color: #fdc830; }
