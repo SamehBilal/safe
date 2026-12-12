@@ -35,11 +35,15 @@ export async function toAvif(mediaDir, files, cacheDir) {
 	if (!want.length) return out;
 	await mkdir(cacheDir, { recursive: true });
 	const todo = [];
+	// two photos with the same bytes share one copy: convert it once (two lanes writing the same .part file trip over each other)
+	const twins = [];
+	const queued = new Set();
 	for (const f of want) {
 		const hash = createHash('sha256').update(await readFile(path.join(mediaDir, f))).digest('hex').slice(0, 24);
 		const copy = path.join(cacheDir, `${hash}-${SIDE}-q${CRF}.avif`);
 		if (existsSync(copy) && (await stat(copy)).size > 0) out.set(f, copy);
-		else todo.push({ f, copy });
+		else if (queued.has(copy)) twins.push({ f, copy });
+		else { queued.add(copy); todo.push({ f, copy }); }
 	}
 	if (!todo.length) return out;
 
@@ -68,6 +72,7 @@ export async function toAvif(mediaDir, files, cacheDir) {
 	let i = 0;
 	const lanes = Math.max(2, Math.min(8, Math.floor(os.cpus().length / 2)));
 	await Promise.all(Array.from({ length: lanes }, async () => { while (i < todo.length) await one(todo[i++]); }));
+	for (const { f, copy } of twins) if (existsSync(copy)) out.set(f, copy);
 	if (failed) console.warn(`! ${failed} photo(s) stayed JPEG`);
 	return out;
 }
