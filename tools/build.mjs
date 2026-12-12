@@ -239,6 +239,14 @@ async function sealLive(key, walk, lib) {
 		const id = f.replace(BIN, '');
 		if (!(await readdir(path.join(src, 's'))).some((x) => x.replace(EXT, '') === id)) await writeFile(path.join(src, 's', id + '.webp'), await unseal(path.join(out, 's', f)));
 	}
+	// every list the site knows (KINDS in assets/js/live.js) is published, even one nobody has added to yet — as what it
+	// starts as — so the pages never ask for a file that isn't there (a 404 in the console on every page)
+	const KINDS = JSON.parse((await readFile(path.join(ROOT, 'assets/js/live.js'), 'utf8')).match(/export const KINDS = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
+	const { initOf } = await import('../assets/js/defaults.js');
+	for (const k of KINDS) {
+		const json = path.join(src, k + '.json');
+		if (!existsSync(json)) { await writeFile(json, JSON.stringify(initOf(k), null, '\t') + '\n'); console.log('• Started private/live/' + k + '.json (empty)'); }
+	}
 	const lists = (await readdir(src)).filter((f) => f.endsWith('.json'));
 	for (const f of lists) {
 		let data;
