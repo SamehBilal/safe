@@ -6,7 +6,7 @@
    VERSION is rewritten by tools/build.mjs on every build. */
 'use strict';
 
-var VERSION = 'us-a47f1f4f03';
+var VERSION = 'us-9ca9dc8f06';
 var SHELL = [
 	'./',
 	'adventures.html',
